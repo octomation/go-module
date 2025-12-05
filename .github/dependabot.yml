@@ -8,6 +8,17 @@ updates:
       day: monday
       time: '05:00'
       timezone: UTC
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 30
+    groups:
+      actions:
+        applies-to: version-updates
+        patterns: [ '*' ]
+        update-types: [ minor, patch ]
+      actions-security:
+        applies-to: security-updates
+        patterns: [ '*' ]
     labels:
       - 'type: improvement'
       - 'scope: inventory'
@@ -23,6 +34,17 @@ updates:
       day: monday
       time: '05:00'
       timezone: UTC
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 30
+    groups:
+      modules:
+        applies-to: version-updates
+        patterns: [ '*' ]
+        update-types: [ minor, patch ]
+      modules-security:
+        applies-to: security-updates
+        patterns: [ '*' ]
     labels:
       - 'type: feature'
       - 'scope: code'
@@ -38,6 +60,17 @@ updates:
       day: monday
       time: '05:00'
       timezone: UTC
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 30
+    groups:
+      docs:
+        applies-to: version-updates
+        patterns: [ '*' ]
+        update-types: [ minor, patch ]
+      docs-security:
+        applies-to: security-updates
+        patterns: [ '*' ]
     labels:
       - 'type: improvement'
       - 'scope: docs'
@@ -46,10 +79,6 @@ updates:
       prefix: 'docs'
       include: 'scope'
 
-  # the go tool directive requires tool modules as // indirect, which version
-  # updates skip, so this entry only raises security updates; a native fix is
-  # dependabot/dependabot-core#12050 (tracked in #546),
-  # until then update with `make go-tools-update`
   - package-ecosystem: gomod
     directory: /tools/
     schedule:
@@ -57,6 +86,16 @@ updates:
       day: monday
       time: '05:00'
       timezone: UTC
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 30
+    groups:
+      tools:
+        applies-to: version-updates
+        patterns: [ '*' ]
+      tools-security:
+        applies-to: security-updates
+        patterns: [ '*' ]
     labels:
       - 'type: improvement'
       - 'scope: inventory'
@@ -64,4 +103,3 @@ updates:
     commit-message:
       prefix: 'tools'
       include: 'scope'
-    open-pull-requests-limit: 0
