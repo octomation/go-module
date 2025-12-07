@@ -13,7 +13,6 @@ on:
           - All
           - Continuous delivery
           - Continuous integration
-          - Documentation delivery to Cloudflare Pages
           - Documentation delivery to GitHub Pages
           - Stale issues cleanup
           - Tools validation
