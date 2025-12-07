@@ -66,12 +66,12 @@ jobs:
           private-key: ${{ secrets.OCTOLAB_RELEASER_KEY }}
           owner: octolab
           repositories: vanity
-          permission-contents: write
       - name: Publish the module to go.octolab.org
         if: steps.preflight.outputs.ready == 'true'
-        uses: octomation/vanity-action@v0.1.0
+        uses: octomation/vanity-action@v0.3.0
         with:
           token: ${{ steps.catalog.outputs.token }}
+          catalog-repository: octolab/vanity
           packages: all
-          source-tag: ${{ inputs.tag || github.ref_name }}
+          tag: ${{ inputs.tag || github.ref_name }}
           dry-run: ${{ github.event_name == 'workflow_dispatch' && inputs.dry-run }}
