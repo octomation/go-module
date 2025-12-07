@@ -70,17 +70,8 @@ jobs:
       matrix:
         go:
           - 1.x
-          - 1.11.x
-          - 1.12.x
-          - 1.13.x
-          - 1.14.x
-          - 1.15.x
-          - 1.16.x
-          - 1.17.x
-          - 1.18.x
-          - 1.19.x
-          - 1.20.x
-          - 1.21.x
+          - 1.26.x
+          - 1.27.x
 
     steps:
       - name: Checkout the repository
@@ -96,13 +87,13 @@ jobs:
         run: make go-check
       - name: Run tests
         run: make test
-        if: matrix.go != '1.21.x'
+        if: matrix.go != '1.27.x'
       - name: Run tests with coverage report
         run: make test-with-coverage
-        if: matrix.go == '1.21.x'
+        if: matrix.go == '1.27.x'
       - name: Store code coverage report
         uses: actions/upload-artifact@v7.0.2
-        if: matrix.go == '1.21.x'
+        if: matrix.go == '1.27.x'
         with: { name: code-coverage-report, path: c.out }
 
   report:
