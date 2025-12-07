@@ -1,6 +1,5 @@
 [![Go Module][social.preview]][preview.config]
 
-[![Coverage][coverage.icon]][coverage.page]
 [![Quality][quality.icon]][quality.page]
 [![Documentation][docs.icon]][docs.page]
 [![CI/CD][build.icon]][build.page]
@@ -147,13 +146,12 @@ or if you find an issue, [report it][action.issue] first.
 ### Optional
 
 1. [Bitbucket](https://bitbucket.org/)[^1].
-2. [Codecov](https://about.codecov.io/).
-3. [GitHub Socialify](https://socialify.git.ci/).
-4. [Go Report Card](https://goreportcard.com/).
-5. [Settings](https://github.com/apps/settings)[^2].
-6. [Shields.io](https://shields.io/).
-7. [Slack](https://github.com/marketplace/slack-github).
-8. [Vanity URL](https://vanity.octolab.org/).
+2. [GitHub Socialify](https://socialify.git.ci/).
+3. [Go Report Card](https://goreportcard.com/).
+4. [Settings](https://github.com/apps/settings)[^2].
+5. [Shields.io](https://shields.io/).
+6. [Slack](https://github.com/marketplace/slack-github).
+7. [Vanity URL](https://vanity.octolab.org/).
 
 [^1]: An alternative for backup could be [GitLab](https://about.gitlab.com/),
 [Gogs](https://gogs.io/), or [Gitea](https://gitea.io/).
@@ -215,8 +213,6 @@ $ go get go.octolab.org@latest
 
 [awesome.icon]:     https://awesome.re/mentioned-badge.svg
 [awesome.page]:     https://awesome-go.com/project-layout/
-[coverage.icon]:    https://codecov.io/gh/octomation/go-module/branch/main/graph/badge.svg
-[coverage.page]:    https://codecov.io/gh/octomation/go-module
 [quality.icon]:     https://goreportcard.com/badge/go.octolab.org/template/module
 [quality.page]:     https://goreportcard.com/report/go.octolab.org/template/module
 [docs.icon]:        https://pkg.go.dev/badge/go.octolab.org/template/module.svg

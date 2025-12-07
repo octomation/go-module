@@ -18,10 +18,6 @@ Integrations and how-to guides.
 
 ## Code quality
 
-### Codecov
-
-- Project: https://about.codecov.io.
-
 ### CodeQL
 
 - Project: https://codeql.github.com.
