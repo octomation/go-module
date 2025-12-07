@@ -17,10 +17,8 @@ func PanicOnErr(err error) {
 // Ping sends a request to the module and returns true if it's successful.
 func Ping(ctx context.Context, m *Module) bool {
 	url := fmt.Sprintf("https://%s/?go-get=1", m.name)
-	req, err := http.NewRequest(http.MethodGet, url, nil) //nolint:noctx // the context is set below
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
 	PanicOnErr(err)
-	// compatible with go1.11 and go1.12
-	req = req.WithContext(ctx)
 
 	resp, err := http.DefaultClient.Do(req)
 	PanicOnErr(err)
