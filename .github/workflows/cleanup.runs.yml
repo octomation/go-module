@@ -2,7 +2,9 @@ name: Workflow runs cleanup
 
 on:
   schedule:
-    - cron: 0 6 1 * * # at 06:00 on day-of-month 1, UTC
+    # a day after the caches cleanup, so its run and the warmup stay readable
+    # until then
+    - cron: 0 6 2 * * # at 06:00 on day-of-month 2, UTC
 
   workflow_dispatch:
     inputs:
@@ -47,22 +49,15 @@ jobs:
         with:
           token: ${{ github.token }}
           repository: ${{ github.repository }}
-          delete_workflow_pattern: ${{ github.event.inputs.pattern || 'all' }}
-          dry_run: ${{ fromJSON('["", "true"]')[github.event.inputs.dry_run == 'true'] }}
+          delete_workflow_pattern: >-
+            ${{
+              github.event.inputs.pattern != 'All'
+              && github.event.inputs.pattern
+              || ''
+            }}
+          dry_run: ${{ inputs.dry_run && 'true' || 'false' }}
           retain_days: 0
           keep_minimum_runs: 0
-      - name: Cleanup workflow runs
-        run: |
-          gh run list \
-            -R '${{ github.repository }}' \
-            --status completed \
-            --limit 100 \
-            --json databaseId \
-            --jq '.[] | .databaseId' |
-            xargs -n1 --no-run-if-empty gh run delete -R '${{ github.repository }}'
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-        if: github.event.inputs.pattern == 'All'
 
   notify:
     name: Notifying
