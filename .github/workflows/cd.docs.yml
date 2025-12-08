@@ -1,13 +1,19 @@
-name: Documentation delivery to GitHub Pages
+name: Documentation delivery
 
 on:
-  workflow_run:
-    workflows: [ Continuous integration ]
-    types: [ completed ]
+  push:
     branches: [ main ]
+    paths:
+      - '.github/workflows/cd.docs.yml'
+      - 'docs/**/*'
+      - 'Taskfile'
+      - 'bin/lib/**'
+      - '.github/actions/**'
 
   schedule:
     - cron: 0 7 1 * * # at 07:00 on day-of-month 1, UTC
+
+  workflow_call:
 
   workflow_dispatch:
     inputs:
@@ -25,7 +31,6 @@ jobs:
   build:
     name: Building
     runs-on: ubuntu-latest
-    if: ${{ contains(fromJSON('[null, "success"]'), github.event.workflow_run.conclusion) }}
 
     steps:
       - name: Checkout the repository

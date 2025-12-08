@@ -13,7 +13,7 @@ on:
           - All
           - Continuous delivery
           - Continuous integration
-          - Documentation delivery to GitHub Pages
+          - Documentation delivery
           - Stale issues cleanup
           - Tools validation
           - Workflow caches cleanup
