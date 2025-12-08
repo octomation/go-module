@@ -38,6 +38,9 @@ concurrency:
   # queued in between are dropped; other refs only build, so they cancel
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
+permissions:
+  contents: read
+
 jobs:
   build:
     name: Building
@@ -97,7 +100,6 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     permissions:
-      contents: read
       id-token: write
       pages: write
 

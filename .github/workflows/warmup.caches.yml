@@ -13,6 +13,9 @@ on:
     workflows: [ Workflow caches cleanup ]
     types: [ completed ]
 
+permissions:
+  contents: read
+
 jobs:
   deps:
     name: Caching deps

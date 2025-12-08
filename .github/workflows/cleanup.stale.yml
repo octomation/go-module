@@ -12,11 +12,15 @@ on:
         default: manual healthcheck
         required: true
 
+permissions:
+  contents: read
+
 jobs:
   check:
     name: Checking
     runs-on: ubuntu-latest
     permissions:
+      actions: write
       contents: write
       issues: write
       pull-requests: write

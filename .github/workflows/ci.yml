@@ -35,6 +35,9 @@ on:
         default: manual healthcheck
         required: true
 
+permissions:
+  contents: read
+
 jobs:
   lint:
     name: Linting

@@ -12,10 +12,15 @@ on:
         default: manual healthcheck
         required: true
 
+permissions:
+  contents: read
+
 jobs:
   delete:
     name: Deleting
     runs-on: ubuntu-latest
+    permissions:
+      actions: write
 
     env:
       GITHUB_TOKEN: ${{ github.token }}
