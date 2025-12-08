@@ -31,11 +31,13 @@ is proven or moved into an issue.
   without a base path. Proven when https://go-module.octolab.org/ serves the
   site and its links stay on the domain, and when http://go-module.octolab.org/
   and https://octomation.github.io/go-module/ redirect to it.
-- [ ] **Owner's decision**: whether the template uploads coverage to Codecov
-  again. The upload was removed: a repository made from the template has
-  neither a Codecov project nor its token, so the upload does not work there,
-  and the old step only left the failure in the log of a job that passed. The
-  test job still keeps the coverage report as an artifact.
+- [ ] **File an issue**: find a replacement for Codecov, whose upload the
+  template no longer runs: a repository made from the template has neither a
+  Codecov project nor its token, so the upload did not work there, and the old
+  step only left the failure in the log of a job that passed. The replacement
+  reports coverage in such a repository without a project or a token of its
+  own, also at the level of a skill in octomation/maintainer. The test job
+  still keeps the coverage report as an artifact.
 - [ ] **On the first Nextra release after 4.6.1** (shuding/nextra#4990): move
   the `nextra-theme-docs` override in `docs/package.json` to zod 4.6.6 or
   later, or drop it, and drop the katex and minimatch overrides its own
