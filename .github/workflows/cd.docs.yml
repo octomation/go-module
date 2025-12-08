@@ -112,7 +112,7 @@ jobs:
     name: Notifying
     needs: [ build, deploy ]
     runs-on: ubuntu-latest
-    # a pull request has no message to send, so the notify action fails
+    # pull requests get no notification
     if: github.event_name != 'pull_request' && !cancelled()
 
     steps:
