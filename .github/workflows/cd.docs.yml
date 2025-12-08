@@ -42,6 +42,9 @@ jobs:
   build:
     name: Building
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
 
     steps:
       - name: Checkout the repository
@@ -58,11 +61,29 @@ jobs:
         run: ./Taskfile docs npm ci
       - name: Set up GitHub Pages
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        id: pages
         uses: actions/configure-pages@v6.0.0
 
-      - name: Build documentation
-        run: ./Taskfile docs publish
-      - name: Upload documentation
+      # other refs only build: they take the address the site is served at
+      # from the Pages configuration without setting Pages up
+      - name: Resolve the site URL
+        if: github.event_name == 'pull_request' || github.ref != 'refs/heads/main'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          # a repository without a Pages site yet gets the default address
+          url="$(gh api "repos/${GITHUB_REPOSITORY}/pages" --jq .html_url 2>/dev/null)" ||
+            url="https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/"
+          path="$(printf '%s' "${url}" | awk -F'https?://[^/]+' '{print $2}')"
+          echo "SITE_URL=${url}" >> "${GITHUB_ENV}"
+          echo "BASE_PATH=${path%/}" >> "${GITHUB_ENV}"
+      - name: Build the documentation
+        run: ./Taskfile docs build
+        env:
+          TARGET: static
+          BASE_PATH: ${{ steps.pages.outputs.base_path || env.BASE_PATH }}
+          SITE_URL: ${{ steps.pages.outputs.base_url || env.SITE_URL }}
+      - name: Upload the documentation
         uses: actions/upload-pages-artifact@v5.0.0
         with: { path: docs/dist }
 
