@@ -33,8 +33,10 @@ on:
         required: true
 
 concurrency:
-  group: ghp-pages
-  cancel-in-progress: true
+  group: docs-${{ github.ref }}
+  # a deployment from main runs to the end; a newer run waits and the runs
+  # queued in between are dropped; other refs only build, so they cancel
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   build:
