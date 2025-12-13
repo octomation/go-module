@@ -211,7 +211,7 @@ go-pkg:
 .PHONY: go-pkg
 
 go-check:
-	$(AT) $(GOTEST) -count=1 -test.run=^$(uuidgen) ./...
+	$(AT) $(GOTEST) -count=1 -test.run='^$$' ./...
 .PHONY: go-check
 
 go-test:
@@ -268,7 +268,7 @@ go-fuzzing-test-clean:
 .PHONY: go-fuzzing-test-clean
 
 go-performance-test:
-	$(AT) $(GOTEST) -bench=. -run=^$(uuidgen) $(GOTESTFLAGS) $(PACKAGES)
+	$(AT) $(GOTEST) -bench=. -run='^$$' $(GOTESTFLAGS) $(PACKAGES)
 .PHONY: go-performance-test
 
 TOOLFLAGS ?= -mod=
