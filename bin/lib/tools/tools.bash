@@ -1,15 +1,11 @@
 # shellcheck source=../git/core.bash  # @root
-# shellcheck source=_.bash            # @install
+# shellcheck source=../utils/print.bash # @fatal
 
 # Example: run tools go mod tidy
-# Example: run tools install
 tools() {
+  [[ ${#@} -gt 0 ]] || @fatal 'usage: run tools <command> [-- <command>]...'
   pushd "$(@root)/tools" >/dev/null || exit 1
   trap 'popd >/dev/null' ERR
-
-  if [[ ${#@} -eq 0 ]]; then
-    set -- install
-  fi
 
   local arg args=()
   for arg in "${@}"; do
@@ -17,10 +13,6 @@ tools() {
 
     if [[ ${#args[@]} -eq 0 ]]; then
       case "${arg}" in
-      install)
-        @install vendor/gh
-        @install vendor/gum
-        ;;
       --) continue ;;
       *) args+=("${arg}") ;;
       esac
