@@ -14,10 +14,6 @@ is proven or moved into an issue.
   them; a pull request of the `tools` group follows once a tool has a newer
   release that is at least seven days old. Until then `make go-tools-update`
   updates the tools.
-- [ ] **A week after the push of the Dependabot configuration**: the pull
-  requests Dependabot opened before it are closed or replaced by the groups
-  `actions`, `modules`, `docs` and `tools`. What is still open and no longer
-  matches the configuration is closed by hand.
 - [ ] **File an issue**: bring the delivery of the documentation to Cloudflare
   Pages back as an alternative to GitHub Pages, with
   `cloudflare/wrangler-action` in place of the removed
