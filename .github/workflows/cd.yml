@@ -23,11 +23,50 @@ permissions:
   contents: read
 
 jobs:
+  # a pushed stable tag becomes a GitHub release with the title and the body
+  # of its note; a manual run republishes the card only
+  release:
+    name: Release
+    if: ${{ github.event_name == 'push' && !contains(github.ref_name, '-') }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # hub:release:changelog v1
+      # the note and the picture pass what the announcement asks before the
+      # release exists; the note gives the title and the body of the release
+      - name: Check the release note
+        id: note
+        uses: octomation/changelog-action@f8c77b1c0667bc560e191a22fac74c1694a422ad # v0.3.1
+        with:
+          command: check
+          source-tag: ${{ github.ref_name }}
+      # /hub:release:changelog
+      - name: Create the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          TITLE: ${{ steps.note.outputs.title }}
+          BODY_FILE: ${{ steps.note.outputs.body-file }}
+        shell: bash
+        working-directory: .
+        run: |
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            echo "the release $TAG is there already"
+          else
+            gh release create "$TAG" --verify-tag --title "$TITLE" --notes-file "$BODY_FILE"
+          fi
+
   # the catalog keeps stable releases only; rerun this workflow by hand with
-  # the tag to repeat a publication
+  # the tag to repeat a publication. The card takes the slogan and the date of
+  # the GitHub release, so a tag waits for it; a manual run skips the release
   vanity:
     name: Publishing the module
-    if: ${{ startsWith(inputs.tag || github.ref_name, 'v') && !contains(inputs.tag || github.ref_name, '-') }}
+    needs: [ release ]
+    if: ${{ !cancelled() && contains(fromJSON('["success", "skipped"]'), needs.release.result) && startsWith(inputs.tag || github.ref_name, 'v') && !contains(inputs.tag || github.ref_name, '-') }}
     runs-on: ubuntu-24.04
     permissions:
       contents: read
