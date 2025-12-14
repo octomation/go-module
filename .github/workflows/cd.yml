@@ -68,7 +68,7 @@ jobs:
           repositories: vanity
       - name: Publish the module to go.octolab.org
         if: steps.preflight.outputs.ready == 'true'
-        uses: octomation/vanity-action@v0.3.0
+        uses: octomation/vanity-action@45cf5bd1e76b59b7d067b9b1f4ff9b735d84bb0d # v0.3.0
         with:
           token: ${{ steps.catalog.outputs.token }}
           catalog-repository: octolab/vanity
