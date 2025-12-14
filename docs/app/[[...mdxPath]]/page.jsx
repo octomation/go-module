@@ -10,7 +10,8 @@ export async function generateMetadata({ params }) {
   const { title, description } = page.metadata
   const path = mdxPath?.length ? `${mdxPath.join('/')}/` : ''
   const url = `${siteUrl}${path}`
-  const images = [{ url: 'https://cdn.octolab.org/repo/go-module.png', alt: '📐 Module' }]
+  // the picture the hubs show too: docs/public/thumb.png, 1200×630
+  const images = [{ url: `${siteUrl}thumb.png`, width: 1200, height: 630, alt: '📐 Module' }]
   return {
     ...page.metadata,
     // the home page heading is the site name: keep it out of the title template
