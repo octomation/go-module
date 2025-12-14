@@ -28,9 +28,9 @@ export default async function RootLayout({ children }) {
       <body>
         <Layout
           banner={
-            <Banner storageKey="v1.0.0">
-              <a href="https://github.com/octomation/go-module/releases/tag/v1.0.0" target="_blank">
-                🎉 Typical Go module v1.0.0 is released. Read more →
+            <Banner storageKey="v1.0.1">
+              <a href="https://github.com/octomation/go-module/releases/tag/v1.0.1" target="_blank">
+                🎉 Typical Go module v1.0.1 is released. Read more →
               </a>
             </Banner>
           }
