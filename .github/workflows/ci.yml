@@ -60,6 +60,8 @@ jobs:
         uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a # v9.3.0
         with:
           version: v2.16.0
+      # fast-check leaves the tools module to tools.yml, so it runs the checks
+      # the other templates name one by one, plus find-todos, which never fails
       - name: Run fast check the state
         run: make fast-check
 
