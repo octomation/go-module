@@ -1,6 +1,6 @@
-[![Go Module][social.preview]][preview.config]
+[![Typical Go module][social.preview]][preview.config]
 
-# 📐 Module
+# 📐 Typical Go module
 
 Integrations and how-to guides.
 

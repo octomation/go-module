@@ -7,7 +7,7 @@ import { siteUrl } from '../site.mjs'
 import { groupReleases } from '../navigation.mjs'
 
 export const metadata = {
-  title: { default: 'Module', template: '%s · Module' },
+  title: { default: 'Typical Go module', template: '%s · Typical Go module' },
   description: '📐 Template for a typical module written on Go.',
   metadataBase: new URL(siteUrl),
 }
@@ -29,7 +29,7 @@ export default async function RootLayout({ children }) {
           banner={
             <Banner storageKey="v1.0.0">
               <a href="https://github.com/octomation/go-module/releases/tag/v1.0.0" target="_blank">
-                🎉 Module v1.0.0 is released. Read more →
+                🎉 Typical Go module v1.0.0 is released. Read more →
               </a>
             </Banner>
           }
@@ -37,7 +37,7 @@ export default async function RootLayout({ children }) {
             <Navbar
               logo={<>
                 <img width={24} height={24} src="https://cdn.octolab.org/geek/octolab.png" alt="OctoLab" />
-                <span>Module</span>
+                <span>Typical Go module</span>
               </>}
               projectLink="https://github.com/octomation/go-module"
             />
