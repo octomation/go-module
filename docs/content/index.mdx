@@ -9,7 +9,7 @@
 
 # 📐 Typical Go module [![awesome.icon]][awesome.page]
 
-Template for a typical module written on Go.
+Template for a typical module written in Go.
 
 ## 🛫 Quick start
 
@@ -208,8 +208,8 @@ $ go get go.octolab.org@latest
 <p align="right">made with ❤️ for everyone by <a href="https://www.octolab.org/">OctoLab</a></p>
 
 [social.preview]:   https://cdn.octolab.org/repo/go-module.png
-[preview.config]:   https://socialify.git.ci/octomation/go-module?description=1&font=Raleway&language=1&name=1&owner=1&pattern=Circuit%20Board&theme=Light
-[preview.fallback]: https://socialify.git.ci/octomation/go-module/image?description=1&font=Raleway&language=1&name=1&owner=1&pattern=Circuit%20Board&theme=Light
+[preview.config]:   https://socialify.git.ci/octomation/go-module?description=1&font=Raleway&name=1&owner=1&pattern=Circuit%20Board&theme=Light
+[preview.fallback]: https://socialify.git.ci/octomation/go-module/image?description=1&font=Raleway&name=1&owner=1&pattern=Circuit%20Board&theme=Light
 
 [awesome.icon]:     https://awesome.re/mentioned-badge.svg
 [awesome.page]:     https://awesome-go.com/project-layout/

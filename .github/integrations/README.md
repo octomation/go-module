@@ -182,5 +182,5 @@ Alternative via GitHub Actions:
 <p align="right">made with ❤️ for everyone by <a href="https://www.octolab.org/">OctoLab</a></p>
 
 [social.preview]:   https://cdn.octolab.org/repo/go-module.png
-[preview.config]:   https://socialify.git.ci/octomation/go-module?description=1&font=Raleway&language=1&name=1&owner=1&pattern=Circuit%20Board&theme=Light
-[preview.fallback]: https://socialify.git.ci/octomation/go-module/image?description=1&font=Raleway&language=1&name=1&owner=1&pattern=Circuit%20Board&theme=Light
+[preview.config]:   https://socialify.git.ci/octomation/go-module?description=1&font=Raleway&name=1&owner=1&pattern=Circuit%20Board&theme=Light
+[preview.fallback]: https://socialify.git.ci/octomation/go-module/image?description=1&font=Raleway&name=1&owner=1&pattern=Circuit%20Board&theme=Light

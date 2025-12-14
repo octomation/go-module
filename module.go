@@ -1,4 +1,4 @@
-// Package module provides a template for a typical module written on Go.
+// Package module provides a template for a typical module written in Go.
 //
 // It's a good starting point to build your module from scratch and
 // not to think about boring stuff such as ci/cd configuring and
