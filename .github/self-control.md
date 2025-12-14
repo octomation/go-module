@@ -34,6 +34,23 @@ is proven or moved into an issue.
   reports coverage in such a repository without a project or a token of its
   own, also at the level of a skill in octomation/maintainer. The test job
   still keeps the coverage report as an artifact.
+- [ ] **On the stable release v1.0.1, tagged by the owner with a signed
+  annotated tag, `git tag -s`**: check what the release published, not that
+  its jobs are green:
+  - the GitHub release is titled by the first heading of
+    `docs/content/changelog/v1.0.1.md` and carries the rest of the note as
+    its body;
+  - proxy.golang.org serves `go.octolab.org/template/module@v1.0.1`, and the
+    card of the module on go.octolab.org names that version;
+  - no workflow of this repository announces the release in
+    octolab/changelog: once the announcement is made, check its record, and
+    that the announcement links the GitHub release and the site of the
+    project.
+
+  Without the credentials of the Releaser app the job `vanity` of `cd.yml`
+  ends green and publishes nothing: look at the records in the showcases.
+  vanity-action refuses a tag GitHub does not verify. A refused publish goes
+  into an issue with its log; the job reruns alone.
 - [ ] **On the first Nextra release after 4.6.1** (shuding/nextra#4990): move
   the `nextra-theme-docs` override in `docs/package.json` to zod 4.6.6 or
   later, or drop it, and drop the katex and minimatch overrides its own
