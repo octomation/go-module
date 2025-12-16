@@ -20,7 +20,7 @@ is proven or moved into an issue.
   `cloudflare/pages-action`, and support Vercel as a third target. The
   Cloudflare project behind `go-module.pages.dev` is kept for it.
 - [ ] **Once a pull request of the `tools` group is raised**: close
-  [#546](issues/issue-546.md) when octomation/go-tool and
+  [#546](issues/GOM-105.md) when octomation/go-tool and
   octomation/go-service carry the same `/tools/` entry, as its condition asks.
 - [ ] **After the first deploy of these changes**: Documentation delivery
   builds the Nextra 4 site for the custom domain `go-module.octolab.org`,
