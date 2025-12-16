@@ -7,26 +7,19 @@ is proven or moved into an issue.
 
 ## Watch
 
-- [ ] **After the Dependabot run on Monday 2026-12-21, then weekly until it
-  holds**: the log of the `go_modules in /tools` run lists the modules of the
-  `tool` directive among the dependencies it checks. That proves GitHub has
-  deployed dependabot/dependabot-core#17256, which lets version updates see
-  them; a pull request of the `tools` group follows once a tool has a newer
-  release that is at least seven days old. Until then `make go-tools-update`
-  updates the tools.
-- [ ] **File an issue**: bring the delivery of the documentation to Cloudflare
-  Pages back as an alternative to GitHub Pages, with
-  `cloudflare/wrangler-action` in place of the removed
-  `cloudflare/pages-action`, and support Vercel as a third target. The
-  Cloudflare project behind `go-module.pages.dev` is kept for it.
-- [ ] **Once a pull request of the `tools` group is raised**: close
-  [#546](issues/GOM-105.md) when octomation/go-tool and
-  octomation/go-service carry the same `/tools/` entry, as its condition asks.
 - [ ] **After the first deploy of these changes**: Documentation delivery
   builds the Nextra 4 site for the custom domain `go-module.octolab.org`,
   without a base path. Proven when https://go-module.octolab.org/ serves the
   site and its links stay on the domain, and when http://go-module.octolab.org/
   and https://octomation.github.io/go-module/ redirect to it.
+- [ ] **When the skills of octomation/go-module#575 are written**: they
+  prepare a repository made from the template, not only start it: its own
+  domain in `.github/settings.json` and GitHub Pages for the doctor and the
+  documentation delivery, the secrets and admissions of the hubs, the
+  groups of Dependabot. Until then such a repository goes red where a step
+  has nothing set up to work with (octomation/go-module#130). Proven when a
+  fresh repository made from the template and prepared by the skills is
+  green in every workflow, and the skills name what only a person can set.
 - [ ] **File an issue**: find a replacement for Codecov, whose upload the
   template no longer runs: a repository made from the template has neither a
   Codecov project nor its token, so the upload did not work there, and the old
