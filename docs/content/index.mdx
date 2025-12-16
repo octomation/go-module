@@ -59,8 +59,6 @@ $ which goimports
 $ goimports -local $(go list -m) -w ./...
 ```
 
-For more details please visit [the page](https://egg.octolab.org/).
-
 </details>
 <details>
   <summary>Work with Docker</summary>
@@ -134,10 +132,9 @@ or if you find an issue, [report it][action.issue] first.
 1. [Nextra](https://nextra.site/).
 2. [Makefiles](https://makefiles.octolab.org/).
 3. [Taskfiles](https://taskfiles.octolab.org/).
-4. [Go tools][egg]: [mockgen][], [golangci-lint][],
+4. Go tools: [mockgen][], [golangci-lint][],
 [goimports][], [govulncheck][].
 
-[egg]:              https://egg.octolab.org/
 [mockgen]:          https://github.com/uber-go/mock
 [govulncheck]:      https://github.com/golang/vuln
 [goimports]:        https://pkg.go.dev/golang.org/x/tools/cmd/goimports
