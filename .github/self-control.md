@@ -66,6 +66,27 @@ Overrides in `docs/package.json`:
 | zod | `4.1.12` under `nextra-theme-docs` | **kept vulnerable on purpose**: newer zod breaks Nextra 4.6.1 (shuding/nextra#5036). It validates the repository's own config at build time only; the alert (GHSA-mrhx-c7xc-m3w5) is dismissed as a tolerable risk |
 | @xmldom/xmldom | `^0.9.12` under `speech-rule-engine@4.1.4` | advisories of the version speech-rule-engine asks for |
 
+## Integrations to bring back
+
+The update removed integrations that no longer worked. Each item says what
+went and what brings it back, or drops what is left of it.
+
+- [ ] **File an issue: egg**. https://egg.octolab.org/, the site of the egg
+  tool, does not open, and the README and the docs no longer link it.
+  `go-deps-check`, `go-deps-update` and `go-tools-check` of the Makefile
+  still call `egg` when it is on `PATH` and skip it silently when it is
+  not. Decide: bring egg back on top of the `tool` directive of
+  `tools/go.mod` and link its site again, or drop the calls from the
+  Makefile.
+- [ ] **File an issue**: install gh and gum for the tasks of
+  `bin/lib/tools/github.bash` again. `run tools install` fetched them from
+  install.octolab.org/vendor, which answers 404, so the task and `@install`
+  are gone and the tasks that call `gh workflow` and `gum choose` need both
+  installed by hand. Bring them back from a source that serves them, such as
+  the releases of cli/cli and charmbracelet/gum, or drop the tasks that need
+  them. Proven when `run tools install` on a clean machine puts both into
+  `bin/` and the tasks run.
+
 ## Checks by occasion
 
 Not open work: what to check each time the occasion comes.
