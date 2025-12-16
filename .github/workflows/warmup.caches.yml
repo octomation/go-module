@@ -19,7 +19,7 @@ permissions:
 jobs:
   deps:
     name: Caching deps
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
 
     strategy:
       fail-fast: false
@@ -44,7 +44,7 @@ jobs:
 
   tools:
     name: Caching tools
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
 
     steps:
       - name: Checkout the repository
@@ -63,7 +63,7 @@ jobs:
   notify:
     name: Notifying
     needs: [ deps, tools ]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     if: failure() || success()
 
     steps:

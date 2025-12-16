@@ -44,7 +44,7 @@ permissions:
 jobs:
   build:
     name: Building
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
       pages: read
@@ -95,7 +95,7 @@ jobs:
     needs: [ build ]
     # the github-pages environment accepts main only; other refs only build
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -111,7 +111,7 @@ jobs:
   notify:
     name: Notifying
     needs: [ build, deploy ]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     # pull requests get no notification
     if: github.event_name != 'pull_request' && !cancelled()
 
