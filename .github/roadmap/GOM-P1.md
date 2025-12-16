@@ -49,7 +49,7 @@ closedAt: null
 - [ ] octomation/maintainer#79 — github: contribution: extend suggest command by stats
 - [ ] octomation/go-service#55 — ci/cd: sign commits from goreleaser
 - [ ] octomation/maintainer#81 — makefile: build: allow include recursively
-- [ ] [[GOM-53]] — ci/cd: replace settings bot by github action
+- [ ] [[GOM-53]] — ci/cd: apply the repository settings with octomation/settings-action
 - [ ] octomation/settings-action#16 — action: implement settings runner
 - [ ] octomation/go-service#72 — dev: use cdk8s for k8s
 - [ ] octomation/go-service#75 — dev: protobuf: support Buf Studio
@@ -66,7 +66,7 @@ closedAt: null
 - [ ] octomation/maintainer#97 — github: cli: support extension mechanism
 - [ ] octomation/go-service#98 — dev: support code coverage for integration tests
 - [ ] draft: Go Module: notes and debt
-- [ ] [[GOM-79]] — dev: add git flow targets
+- [x] [[GOM-79]] — dev: add git flow targets
 - [ ] octomation/maintainer#127 — github: contribution: resolve all related to the scope todos
 - [ ] octomation/maintainer#128 — github: contribution: support preset for suggestion
 - [ ] octomation/maintainer#129 — github: contribution: calculate contrib to define better day for commits
@@ -77,7 +77,7 @@ closedAt: null
 - [ ] octomation/go-tool#68 — go: support coverage profiling for integration tests
 - [ ] octomation/go-tool#72 — go: cli: provide boilerplate for better TUI
 - [ ] octomation/watchub#1 — ci/cd: configure docker image publishing
-- [ ] [[GOM-88]] — ci/cd: disable some actions by default
+- [ ] [[GOM-88]] — ci/cd: a repository made from the template is green after its bootstrap
 - [ ] octomation/tablo#1 — core: gitboard port
 - [ ] octomation/tablo#2 — core: watchub port
 - [ ] octomation/tablo#3 — core: rethink tablo
@@ -85,33 +85,33 @@ closedAt: null
 - [ ] octomation/go-tool#91 — ci/cd: speed up works with tools
 - [ ] octomation/go-service#109 — dev: gitops with argocd and crossplane
 - [ ] octomation/maintainer#153 — template: go new support
-- [ ] [[GOM-90]] — docs: provide example for go new
+- [ ] [[GOM-90]] — docs: start a project from the command line with gonew or egg new
 - [ ] octomation/install#9 — ci/cd: find way to trigger checking workflows when homebrew-tap was updated
 - [ ] octomation/install#10 — ci/cd: find way to regenerate install scripts after godownloader update
 - [ ] octomation/makefiles#72 — go: support GODEBUG
 - [ ] octomation/makefiles#73 — go: support GOTOOLCHAIN
-- [ ] [[GOM-92]] — ci/cd: notification failed
+- [x] [[GOM-92]] — ci/cd: notification failed
 - [ ] octomation/install#14 — dev: fake static api
 - [ ] octomation/taskfiles#3 — utility: notify if a run is longer than X sec
 - [ ] octomation/makefiles#75 — go: docker: change entrypoint name
-- [ ] [[GOM-94]] — ci/cd: docs workflow doesn't work properly for non-custom github pages domain
+- [x] [[GOM-94]] — ci/cd: docs workflow doesn't work properly for non-custom github pages domain
 - [ ] octomation/makefiles#76 — go: goreleaser: replace --skip-publish flag
 - [ ] octomation/install#19 — ci/cd: fragile pipelines
-- [ ] [[GOM-95]] — docs: experiment with readme
-- [ ] [[GOM-96]] — ci/cd: there is no workflow triggering for dependabot update
+- [ ] [[GOM-95]] — docs: the README starts the work, the index of the site presents the project
+- [x] [[GOM-96]] — ci/cd: there is no workflow triggering for dependabot update
 - [ ] octomation/makefiles#77 — go: service: buf integration
 - [ ] octomation/maintainer#175 — maintainance: sync with the go-tool template
 - [ ] octopot/stub#10 — ci/cd: add integration tests
 - [ ] octomation/go-service#173 — ci/cd: broken builds
 - [ ] octomation/install#38 — deps: remove okteto
-- [ ] [[GOM-97]] — dev: drop unsupported go versions
+- [x] [[GOM-97]] — dev: drop unsupported go versions
 - [ ] octomation/maintainer#193 — github: suggestion: reduce jitter
 - [ ] octomation/maintainer#197 — insights: deps: fetch data from deps.dev
-- [ ] [[GOM-98]] — ci/cd: add renovate as alternative to dependabot
-- [ ] [[GOM-99]] — tools: remove goimports and test golangci-lint as replacement
+- [x] [[GOM-98]] — ci/cd: add renovate as alternative to dependabot
+- [ ] [[GOM-99]] — tools: try golangci-lint fmt in place of goimports
 - [ ] octomation/go-service#306 — deps: broken go.mod
-- [ ] [[GOM-102]] — dev: support agents.md
-- [ ] [[GOM-103]] — dev: support new schedule for dependabot
+- [ ] [[GOM-102]] — dev: support AGENTS.md
+- [x] [[GOM-103]] — ci/cd: update dependencies weekly on Monday after a cooldown
 
 ## To do
 
