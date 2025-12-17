@@ -45,14 +45,6 @@ is proven or moved into an issue.
   ends green and publishes nothing: look at the records in the showcases.
   vanity-action refuses a tag GitHub does not verify. A refused publish goes
   into an issue with its log; the job reruns alone.
-- [ ] **Before the next stable tag**: the project is renamed from
-  `octomation-go-module` to `go-module` in octolab/changelog, and the rename
-  (the folder of its announcements, the name in its record and its line of
-  `ownership.yml`) is on the main branch of the changelog. Until then the
-  next announcement would claim `go-module` as a second name of this
-  repository, beside `octomation-go-module`. Proven when `preview` of the
-  changelog block of `AGENTS.md` says the name belongs to this repository
-  and the earlier announcements are under `history/go-module/`.
 - [ ] **When octolab/hugs#94 is released**: run connect of the hub skills
   again and drop what the template keeps by hand outside their regions: the
   condition on `github.repository` of the job `hub` in `cd.yml` and of the
