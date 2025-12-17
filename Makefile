@@ -422,6 +422,17 @@ tool-pins-check:
 	$(AT) node .github/scripts/tool-pins-check.mjs
 .PHONY: tool-pins-check
 
+# what the doctor workflow checks: Pages against .github/settings.json, the
+# live site and the tool pins
+doctor:
+	$(AT) status=0; \
+	GH_TOKEN="$${GH_TOKEN:-$$(gh auth token)}" node .github/scripts/pages.mjs settings || status=1; \
+	site="$$(node .github/scripts/pages.mjs site-env | sed -n 's/^SITE_URL=//p')"; \
+	node .github/scripts/pages.mjs smoke "$$site" --retries 0 || status=1; \
+	node .github/scripts/tool-pins-check.mjs || status=1; \
+	exit $$status
+.PHONY: doctor
+
 full-test: go-test go-fuzzing-test go-integration-test go-performance-test
 .PHONY: full-test
 

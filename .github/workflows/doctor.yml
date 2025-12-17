@@ -1,0 +1,44 @@
+name: Repository doctor
+
+on:
+  # a Pages domain change triggers nothing: catch the drift daily
+  schedule:
+    - cron: 0 6 * * * # at 06:00 every day, UTC
+
+  workflow_dispatch:
+    inputs:
+      reason:
+        description: The reason for dispatching it manually.
+        type: string
+        default: manual healthcheck
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  doctor:
+    name: Diagnosing
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      pages: read
+
+    steps:
+      - name: Checkout the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+
+      - name: Compare the Pages settings with GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node .github/scripts/pages.mjs settings
+      - name: Check the live site
+        if: success() || failure()
+        shell: bash # with pipefail: an empty URL must not reach the smoke test
+        run: |
+          site="$(node .github/scripts/pages.mjs site-env | sed -n 's/^SITE_URL=//p')"
+          node .github/scripts/pages.mjs smoke "${site}" --retries 2
+      - name: Check tool pins
+        if: success() || failure()
+        run: make tool-pins-check

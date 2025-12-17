@@ -1,0 +1,7 @@
+{
+  "pages": {
+    "cname": "go-module.octolab.org",
+    "https_enforced": true,
+    "build_type": "workflow"
+  }
+}
