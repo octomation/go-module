@@ -64,6 +64,8 @@ jobs:
       # the other templates name one by one, plus find-todos, which never fails
       - name: Run fast check the state
         run: make fast-check
+      - name: Check tool pins
+        run: make tool-pins-check
 
   test:
     name: Testing

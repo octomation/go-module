@@ -416,6 +416,12 @@ fast-check: go-deps-tidy go-generate git-check
 full-check: fast-check check
 .PHONY: full-check
 
+# the tool versions the workflows pin follow tools/go.mod, the Go versions
+# GO_VERSIONS and go.mod
+tool-pins-check:
+	$(AT) node .github/scripts/tool-pins-check.mjs
+.PHONY: tool-pins-check
+
 full-test: go-test go-fuzzing-test go-integration-test go-performance-test
 .PHONY: full-test
 

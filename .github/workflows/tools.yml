@@ -12,7 +12,13 @@ on:
   pull_request:
     branches: [ main ]
     paths:
-      - '.github/workflows/tools.yml'
+      # tool-pins-check reads every workflow and local action
+      - '.github/actions/**'
+      - '.github/scripts/**'
+      - '.github/workflows/**'
+      - 'README.md'
+      - 'docs/content/**'
+      - 'go.mod'
       - 'tools/**.go'
       - 'tools/go.mod'
       - 'tools/go.sum'
@@ -21,7 +27,13 @@ on:
   push:
     branches: [ main ]
     paths:
-      - '.github/workflows/tools.yml'
+      # tool-pins-check reads every workflow and local action
+      - '.github/actions/**'
+      - '.github/scripts/**'
+      - '.github/workflows/**'
+      - 'README.md'
+      - 'docs/content/**'
+      - 'go.mod'
       - 'tools/**.go'
       - 'tools/go.mod'
       - 'tools/go.sum'
@@ -55,6 +67,11 @@ jobs:
 
       - name: Check git state
         run: make go-tools-tidy generate git-check
+      # before the scan: a tool advisory without a fix must not hide stale pins
+      - name: Check tool pins
+        run: make tool-pins-check
+      - name: Test the scripts
+        run: node --test .github/scripts/*.test.mjs
       - name: Check tools
         run: make go-tools-check
 
