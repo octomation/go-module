@@ -42,6 +42,24 @@ jobs:
       - name: Install dependencies
         run: make env deps
 
+  docs:
+    name: Caching docs deps
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { fetch-depth: 0 }
+      - name: Set up Node.js environment
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: docs/package-lock.json
+          check-latest: true
+      - name: Install dependencies
+        run: ./Taskfile docs npm ci
+
   tools:
     name: Caching tools
     runs-on: ubuntu-24.04
@@ -62,7 +80,7 @@ jobs:
 
   notify:
     name: Notifying
-    needs: [ deps, tools ]
+    needs: [ deps, docs, tools ]
     runs-on: ubuntu-24.04
     if: failure() || success()
 

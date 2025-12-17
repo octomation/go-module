@@ -9,7 +9,7 @@
 | [tools](#tools) | Tools validation | PR and push to main (`tools/`, `Makefile`, the workflows, local actions and scripts, `go.mod`, `README.md`, `docs/content/`), monthly, manual | Install the tools module, check generated code, tool pins and tool vulnerabilities |
 | [doctor](#doctor) | Repository doctor | daily, manual | Compare Pages with `.github/settings.json`, check the live site, the tool pins and the hub tokens |
 | [caches](#caches) | Workflow caches cleanup | monthly, manual | Delete all Actions caches |
-| [warmup](#warmup) | Workflow caches warmup | after caches cleanup, manual | Refill the Go and tools caches |
+| [warmup](#warmup) | Workflow caches warmup | after caches cleanup, manual | Refill the Go, tools and docs caches |
 | [pulls](#pulls) | Pull request caches cleanup | PR closed, daily, manual | Delete the caches of closed PRs |
 | [runs](#runs) | Workflow runs cleanup | monthly on day 2, manual | Delete completed runs, with a dry run |
 | [stale](#stale) | Stale issues cleanup | daily, manual | Mark and close stale issues and PRs |
@@ -237,12 +237,12 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  deps[Go modules] & tools[tools module] --> notify[notify]
+  deps[Go modules] & tools[tools module] & docs[docs npm cache] --> notify[notify]
 ```
 
 - The keys match the consumers: the Go matrix of ci and the job deps key
   on `go.mod`, the default of setup-go; the lint and tools jobs on
-  `tools/go.sum`.
+  `tools/go.sum`; the docs build on `docs/package-lock.json`.
 
 ## pulls
 
