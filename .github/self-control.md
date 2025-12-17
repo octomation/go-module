@@ -10,8 +10,9 @@ is proven or moved into an issue.
 - [ ] **After the first deploy of these changes**: Documentation delivery
   builds the Nextra 4 site for the custom domain `go-module.octolab.org`,
   without a base path. Proven when https://go-module.octolab.org/ serves the
-  site and its links stay on the domain, and when http://go-module.octolab.org/
-  and https://octomation.github.io/go-module/ redirect to it.
+  site and its links stay on the domain, when http://go-module.octolab.org/
+  and https://octomation.github.io/go-module/ redirect to it, and when the
+  Repository doctor is green.
 - [ ] **When the skills of octomation/go-module#575 are written**: they
   prepare a repository made from the template, not only start it: its own
   domain in `.github/settings.json` and GitHub Pages for the doctor and the
@@ -44,6 +45,24 @@ is proven or moved into an issue.
   ends green and publishes nothing: look at the records in the showcases.
   vanity-action refuses a tag GitHub does not verify. A refused publish goes
   into an issue with its log; the job reruns alone.
+- [ ] **Before the next stable tag**: the project is renamed from
+  `octomation-go-module` to `go-module` in octolab/changelog, and the rename
+  (the folder of its announcements, the name in its record and its line of
+  `ownership.yml`) is on the main branch of the changelog. Until then the
+  next announcement would claim `go-module` as a second name of this
+  repository, beside `octomation-go-module`. Proven when `preview` of the
+  changelog block of `AGENTS.md` says the name belongs to this repository
+  and the earlier announcements are under `history/go-module/`.
+- [ ] **When octolab/hugs#94 is released**: run connect of the hub skills
+  again and drop what the template keeps by hand outside their regions: the
+  condition on `github.repository` of the job `hub` in `cd.yml` and of the
+  job `hub-check` in `ci.yml`. Proven when the skills write the condition
+  themselves and report the regions up to date.
+- [ ] **When octomation/changelog-action#10 is released**: run connect of
+  the changelog skill again and drop the glob `.github/workflows/cd*.yml`
+  that the paths filters of `ci.yml` keep by hand in place of the names of
+  the release workflows. Proven when connect accepts the names and reports
+  the workflows up to date.
 - [ ] **On the first Nextra release after 4.6.1** (shuding/nextra#4990): move
   the `nextra-theme-docs` override in `docs/package.json` to zod 4.6.6 or
   later, or drop it, and drop the katex and minimatch overrides its own
