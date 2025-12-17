@@ -63,6 +63,18 @@ is proven or moved into an issue.
   that the paths filters of `ci.yml` keep by hand in place of the names of
   the release workflows. Proven when connect accepts the names and reports
   the workflows up to date.
+- [ ] **After the first scheduled runs of the maintenance workflows**: the
+  stale issues cleanup, the pull request caches cleanup and the repository
+  doctor (daily at 06:00 UTC), the caches cleanup (day 1 of each month) with
+  the caches warmup that follows it, and the runs cleanup (day 2) finish
+  green. Proven by their first runs on schedule; a red one is fixed in its
+  workflow. Read the logs of the other workflows before day 2: the runs
+  cleanup deletes the runs of every workflow, recent ones included, as it
+  keeps no minimum and no retention days.
+- [ ] **File an issue**: find a replacement for CodeClimate, which the
+  template no longer uses, to report the quality of the code, also at the
+  level of a skill in octomation/maintainer, so that every repository made
+  from a template gets it the same way.
 - [ ] **On the first Nextra release after 4.6.1** (shuding/nextra#4990): move
   the `nextra-theme-docs` override in `docs/package.json` to zod 4.6.6 or
   later, or drop it, and drop the katex and minimatch overrides its own
