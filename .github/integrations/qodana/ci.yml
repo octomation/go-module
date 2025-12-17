@@ -1,18 +1,18 @@
 jobs:
   analyze:
     name: Analyzing
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
 
     steps:
       - name: Checkout the repository
-        uses: actions/checkout@v4.1.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { fetch-depth: 0 }
 
       - name: Perform Qodana analysis
-        uses: JetBrains/qodana-action@v2023.3.0
+        uses: JetBrains/qodana-action@ebc36052f1e11cb3d0c02c2de950d70d538d9e30 # v2026.3.2
         env:
           QODANA_TOKEN: ${{ secrets.QODANA_TOKEN }}
 
   notify:
     name: Notifying
-    needs: [ lint, analyze, test ]
+    needs: [ lint, analyze, test, hub-check ]

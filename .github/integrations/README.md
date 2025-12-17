@@ -4,6 +4,12 @@
 
 Integrations and how-to guides.
 
+Nothing reads this folder: the examples are copied into a workflow or a
+configuration file by hand, where the arrows show. Their actions are
+pinned to the commit of a release tag, as in the workflows, so they can be
+copied as they are; Dependabot does not see them, so check for a newer
+release before copying.
+
 ## Automation
 
 ### GitHub Actions
@@ -45,13 +51,14 @@ Integrations and how-to guides.
 [quality.icon]:     https://qodana.cloud/...
 ```
 
-### SonarCloud
+### SonarQube Cloud
 
 - Project: https://sonarcloud.io.
-- Documentation: https://docs.sonarcloud.io.
+- Documentation: https://docs.sonarsource.com/sonarqube-cloud/.
 - Application: https://github.com/marketplace/sonarcloud.
-- Action: https://github.com/marketplace/actions/sonarcloud-scan.
-- Configuration: [config.yml](sonar/config.properties) (→`sonar-project.properties`).
+- Action: https://github.com/SonarSource/sonarqube-scan-action; it replaces
+  the archived `SonarSource/sonarcloud-github-action`.
+- Configuration: [config.properties](sonar/config.properties) (→`sonar-project.properties`).
 - Workflow: [ci.yml](sonar/ci.yml) (+`.github/workflows/ci.yml`).
 
 ```markdown
@@ -127,15 +134,15 @@ The application allows closing abandoned issues or pull requests after inactivit
 
 - Installation: https://github.com/apps/stale.
 - Source: https://github.com/probot/stale.
-- Configuration: [stale.yml](stale/stale.yml) (→`.github/stale.yml`).
+- Configuration: [stale.yml](stale/stale.yml) (→`.github/stale.yml`), kept
+  for reference.
 
-⚠️ It's potentially deprecated, see https://github.com/probot/stale/issues/248.
-
-Alternative via GitHub Actions:
+⚠️ The application is retired, see https://github.com/probot/stale/issues/248.
+The repository uses GitHub Actions instead:
 
 - Action: https://github.com/marketplace/actions/close-stale-issues.
 - Source: https://github.com/actions/stale.
-- Workflow: [stale.yml](../workflows/stale.yml).
+- Workflow: [cleanup.stale.yml](../workflows/cleanup.stale.yml).
 
 ## Documentation
 
