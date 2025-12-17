@@ -1,3 +1,9 @@
+# agents
+.agents
+.claude
+.codex
+.mcp.json
+
 # third-party dependencies
 /vendor/
 
