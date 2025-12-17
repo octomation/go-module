@@ -42,3 +42,36 @@ jobs:
       - name: Check tool pins
         if: success() || failure()
         run: make tool-pins-check
+
+      # the hubs publish with a token of the OctoLab Releaser App: minting one
+      # proves the App is still installed on each showcase; without the
+      # secrets (a repository made from the template) warn and skip
+      - name: Check the Releaser credentials
+        if: success() || failure()
+        id: preflight
+        env:
+          OCTOLAB_RELEASER_CLIENT_ID: ${{ secrets.OCTOLAB_RELEASER_CLIENT_ID }}
+          OCTOLAB_RELEASER_KEY: ${{ secrets.OCTOLAB_RELEASER_KEY }}
+        run: |
+          if [ -n "${OCTOLAB_RELEASER_CLIENT_ID}" ] && [ -n "${OCTOLAB_RELEASER_KEY}" ]; then
+            echo 'ready=true' >> "${GITHUB_OUTPUT}"
+          else
+            echo '::warning title=Hubs::OCTOLAB_RELEASER_CLIENT_ID and OCTOLAB_RELEASER_KEY are not available to this repository; the hubs publish nothing.'
+            echo 'ready=false' >> "${GITHUB_OUTPUT}"
+          fi
+      - name: Mint the vanity token
+        if: (success() || failure()) && steps.preflight.outputs.ready == 'true'
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ secrets.OCTOLAB_RELEASER_CLIENT_ID }}
+          private-key: ${{ secrets.OCTOLAB_RELEASER_KEY }}
+          owner: octolab
+          repositories: vanity
+      - name: Mint the changelog token
+        if: (success() || failure()) && steps.preflight.outputs.ready == 'true'
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ secrets.OCTOLAB_RELEASER_CLIENT_ID }}
+          private-key: ${{ secrets.OCTOLAB_RELEASER_KEY }}
+          owner: octolab
+          repositories: changelog

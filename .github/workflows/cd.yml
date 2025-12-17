@@ -1,33 +1,13 @@
 name: Continuous delivery
-
 on:
-  workflow_dispatch:
-    inputs:
-      tag:
-        description: The released tag to publish, e.g. v1.2.3.
-        type: string
-        required: true
-      dry-run:
-        description: Check the publication without writing it.
-        type: boolean
-        default: true
-
   push:
-    tags: [ 'v*' ]
-
-concurrency:
-  group: cd-${{ inputs.tag || github.ref_name }}
-  cancel-in-progress: false
-
+    # stable tags only: a prerelease is neither released nor announced
+    tags: [ 'v[0-9]+.[0-9]+.[0-9]+' ]
 permissions:
   contents: read
-
 jobs:
-  # a pushed stable tag becomes a GitHub release with the title and the body
-  # of its note; a manual run republishes the card only
   release:
     name: Release
-    if: ${{ github.event_name == 'push' && !contains(github.ref_name, '-') }}
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -44,6 +24,7 @@ jobs:
         with:
           command: check
           source-tag: ${{ github.ref_name }}
+          notes-url: https://go-module.octolab.org/changelog/{tag}/
       # /hub:release:changelog
       - name: Create the GitHub release
         env:
@@ -60,57 +41,60 @@ jobs:
             gh release create "$TAG" --verify-tag --title "$TITLE" --notes-file "$BODY_FILE"
           fi
 
-  # the catalog keeps stable releases only; rerun this workflow by hand with
-  # the tag to repeat a publication. The card takes the slogan and the date of
-  # the GitHub release, so a tag waits for it; a manual run skips the release
-  vanity:
-    name: Publishing the module
+  # the names in the hubs belong to this repository: a repository made from
+  # the template connects its own with the hub skills and drops the last
+  # condition
+  hub:
     needs: [ release ]
-    if: ${{ !cancelled() && contains(fromJSON('["success", "skipped"]'), needs.release.result) && startsWith(inputs.tag || github.ref_name, 'v') && !contains(inputs.tag || github.ref_name, '-') }}
+    if: ${{ !cancelled() && needs.release.result == 'success' && startsWith(github.ref, 'refs/tags/') && github.repository == 'octomation/go-module' }}
+    uses: ./.github/workflows/cd.hub.yml
+    with:
+      tag: ${{ github.ref_name }}
+    secrets: inherit
+
+  # hub:announce:changelog v1
+  # the announcement of the release: a job of its own after the release, so
+  # that a failure is rerun alone. Without the secrets of the App it warns
+  # and ends green; the token is minted without permission-* inputs and gets
+  # every permission of the App's installation, Variables: read among them,
+  # which the gate PUB_CHANGELOG needs
+  changelog:
+    name: Changelog
+    needs: [ release ]
+    if: ${{ !cancelled() && needs.release.result == 'success' && startsWith(github.ref, 'refs/tags/v') }}
     runs-on: ubuntu-24.04
     permissions:
       contents: read
-
     steps:
-      # without the Releaser credentials (a project generated from a template,
-      # a private repository on the Free plan) warn and end successfully
-      - name: Check the Releaser credentials
-        id: preflight
+      - name: Check the secrets of the App
+        id: secrets
         env:
           OCTOLAB_RELEASER_CLIENT_ID: ${{ secrets.OCTOLAB_RELEASER_CLIENT_ID }}
           OCTOLAB_RELEASER_KEY: ${{ secrets.OCTOLAB_RELEASER_KEY }}
+        shell: bash
+        working-directory: .
         run: |
           if [ -n "${OCTOLAB_RELEASER_CLIENT_ID}" ] && [ -n "${OCTOLAB_RELEASER_KEY}" ]; then
             echo 'ready=true' >> "${GITHUB_OUTPUT}"
           else
-            echo '::warning title=Vanity::OCTOLAB_RELEASER_CLIENT_ID and OCTOLAB_RELEASER_KEY are not available to this repository; set them as organization or repository secrets to publish the module to go.octolab.org. Nothing was published.'
+            echo '::warning title=Changelog::OCTOLAB_RELEASER_CLIENT_ID and OCTOLAB_RELEASER_KEY are not available to this repository; nothing was announced.'
             echo 'ready=false' >> "${GITHUB_OUTPUT}"
           fi
-      - name: Checkout the release
-        if: steps.preflight.outputs.ready == 'true'
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: refs/tags/${{ inputs.tag || github.ref_name }}
-          persist-credentials: false
-      - name: Set up Go environment
-        if: steps.preflight.outputs.ready == 'true'
-        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
-        with: { go-version: 1.27.x, cache: false }
-      - name: Mint the catalog token
-        if: steps.preflight.outputs.ready == 'true'
-        id: catalog
+      - name: Mint the token of octolab/changelog
+        if: steps.secrets.outputs.ready == 'true'
+        id: token
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
           client-id: ${{ secrets.OCTOLAB_RELEASER_CLIENT_ID }}
           private-key: ${{ secrets.OCTOLAB_RELEASER_KEY }}
           owner: octolab
-          repositories: vanity
-      - name: Publish the module to go.octolab.org
-        if: steps.preflight.outputs.ready == 'true'
-        uses: octomation/vanity-action@45cf5bd1e76b59b7d067b9b1f4ff9b735d84bb0d # v0.3.0
+          repositories: changelog
+      - name: Announce the release in octolab/changelog
+        if: steps.secrets.outputs.ready == 'true'
+        uses: octomation/changelog-action@f8c77b1c0667bc560e191a22fac74c1694a422ad # v0.3.1
         with:
-          token: ${{ steps.catalog.outputs.token }}
-          catalog-repository: octolab/vanity
-          packages: all
-          tag: ${{ inputs.tag || github.ref_name }}
-          dry-run: ${{ github.event_name == 'workflow_dispatch' && inputs.dry-run }}
+          token: ${{ steps.token.outputs.token }}
+          catalog-repository: octolab/changelog
+          source-tag: ${{ github.ref_name }}
+          notes-url: https://go-module.octolab.org/changelog/{tag}/
+  # /hub:announce:changelog

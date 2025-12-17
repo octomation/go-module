@@ -1,0 +1,126 @@
+# hub:cd.hub v1 — the hub actions' skills manage the hub: blocks; edit outside them freely
+name: Hubs
+on:
+  workflow_call:
+    inputs:
+      tag:
+        type: string
+        required: true
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: The released tag to publish again; empty means the latest stable vX.Y.Z
+        type: string
+        default: ''
+permissions:
+  contents: read
+jobs:
+  tag:
+    name: Tag
+    runs-on: ubuntu-24.04
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+    steps:
+      - id: tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          if [ -z "$TAG" ]; then
+            TAG=$(gh api "repos/$GITHUB_REPOSITORY/releases" --paginate \
+              --jq '.[] | select(.draft | not) | select(.prerelease | not) | .tag_name' \
+              | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -n 1)
+          fi
+          [ -n "$TAG" ] || { echo "::error::no stable vX.Y.Z release"; exit 1; }
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+  links:
+    name: Links
+    needs: tag
+    runs-on: ubuntu-24.04
+    outputs:
+      links: ${{ steps.merge.outputs.links }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.tag.outputs.tag }}
+          persist-credentials: false
+      # hub:links begin
+      # hub:link:changelog v1
+      - name: Link changelog
+        continue-on-error: true
+        uses: octomation/changelog-action@f8c77b1c0667bc560e191a22fac74c1694a422ad # v0.3.1
+        with:
+          command: link
+          tag: ${{ needs.tag.outputs.tag }}
+          catalog-repository: octolab/changelog
+          link-file: .hub-links/changelog.json
+          notes-url: https://go-module.octolab.org/changelog/{tag}/
+      # /hub:link:changelog
+      # hub:link:vanity v1
+      # link gives the facts of the module for the vanity showcase it names;
+      # it lists the module's packages with the go of the runner
+      - name: Set up Go for vanity
+        continue-on-error: true
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: Link vanity
+        continue-on-error: true
+        uses: octomation/vanity-action@45cf5bd1e76b59b7d067b9b1f4ff9b735d84bb0d # v0.3.0
+        with:
+          command: link
+          tag: ${{ needs.tag.outputs.tag }}
+          catalog-repository: octolab/vanity
+          link-file: .hub-links/vanity.json
+          # name: ecosystem/tablo # when the repository name is taken or doesn't fit
+      # /hub:link:vanity
+      # hub:links end
+      - name: Merge the links
+        id: merge
+        run: |
+          shopt -s nullglob
+          files=(.hub-links/*.json)
+          links='[]'
+          if ((${#files[@]})); then links="$(jq -c -s '.' "${files[@]}")"; fi
+          echo "links=${links}" >> "${GITHUB_OUTPUT}"
+  # hub:publish begin
+  # hub:publish:vanity v1
+  vanity:
+    name: Vanity
+    needs: [ tag, links ]
+    if: ${{ !cancelled() && needs.tag.result == 'success' }}
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.tag.outputs.tag }}
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
+      # no permission-* inputs: the token gets every permission of the App's
+      # installation, Variables: read among them, which PUB_VANITY needs
+      - id: token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ secrets.OCTOLAB_RELEASER_CLIENT_ID }}
+          private-key: ${{ secrets.OCTOLAB_RELEASER_KEY }}
+          owner: octolab
+          repositories: vanity
+      # links: the facts of the other channels of this release; the link to
+      # this showcase itself is dropped. A problem of the card's texts is a
+      # warning and never stops the release; the showcase, identity,
+      # admission, signature and the artifact do; a prerelease tag is skipped
+      - uses: octomation/vanity-action@45cf5bd1e76b59b7d067b9b1f4ff9b735d84bb0d # v0.3.0
+        with:
+          command: publish
+          tag: ${{ needs.tag.outputs.tag }}
+          links: ${{ needs.links.outputs.links }}
+          token: ${{ steps.token.outputs.token }}
+          catalog-repository: octolab/vanity
+          packages: all
+          # name: ecosystem/tablo # when the repository name is taken or doesn't fit
+  # /hub:publish:vanity
+  # hub:publish end

@@ -4,9 +4,14 @@ on:
   pull_request:
     branches: [ main ]
     paths:
+      - '.github/workflows/cd*.yml'
       - '.github/workflows/ci.yml'
       - '.golangci.yml'
+      - 'AGENTS.md'
       - '**.go'
+      - 'README.md'
+      - 'docs/content/changelog/**'
+      - 'docs/public/**'
       - 'go.mod'
       - 'go.sum'
       - 'Makefile'
@@ -15,9 +20,14 @@ on:
   push:
     branches: [ main ]
     paths:
+      - '.github/workflows/cd*.yml'
       - '.github/workflows/ci.yml'
       - '.golangci.yml'
+      - 'AGENTS.md'
       - '**.go'
+      - 'README.md'
+      - 'docs/content/changelog/**'
+      - 'docs/public/**'
       - 'go.mod'
       - 'go.sum'
       - 'Makefile'
@@ -103,9 +113,9 @@ jobs:
 
   notify:
     name: Notifying
-    needs: [ lint, test ]
+    needs: [ lint, test, hub-check ]
     runs-on: ubuntu-24.04
-    if: github.event_name != 'pull_request' && (failure() || success())
+    if: github.event_name != 'pull_request' && !cancelled()
 
     steps:
       - name: Checkout the repository
@@ -118,3 +128,62 @@ jobs:
           emoji: ⚙️
           channel: ${{ secrets.SLACK_WEBHOOK }}
           success: ${{ ! contains(needs.*.result, 'failure') }}
+
+  # the names in the hubs belong to this repository: a repository made from
+  # the template connects its own with the hub skills and drops this condition
+  hub-check:
+    name: Hubs
+    if: github.repository == 'octomation/go-module'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # hub:check begin
+      # hub:check:changelog v1
+      # the newest release note and the picture make the announcement its
+      # release would get; check builds it and refuses what publish would,
+      # and says whether ownership.yml of the changelog holds the name for
+      # this repository, leaves it free, or holds it for another, a refusal
+      - name: Find the newest release note
+        id: changelog-note
+        if: ${{ !cancelled() }}
+        env:
+          NOTE: 'docs/content/changelog/{tag}.md'
+        shell: bash
+        working-directory: .
+        run: |
+          shopt -s nullglob
+          prefix="${NOTE%%\{tag\}*}"
+          suffix="${NOTE#*\{tag\}}"
+          tag="$(for f in ${NOTE//\{tag\}/v*}; do t="${f#"$prefix"}"; t="${t%"$suffix"}"; if [[ "$t" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then echo "$t"; fi; done | sort -V | tail -n 1)"
+          [ -n "$tag" ] || echo "::notice title=Changelog::no release note ${NOTE}; nothing to check"
+          echo "tag=${tag}" >> "${GITHUB_OUTPUT}"
+      - name: Check changelog
+        if: ${{ !cancelled() && steps.changelog-note.outputs.tag != '' }}
+        uses: octomation/changelog-action@f8c77b1c0667bc560e191a22fac74c1694a422ad # v0.3.1
+        with:
+          command: check
+          tag: ${{ steps.changelog-note.outputs.tag }}
+          catalog-repository: octolab/changelog
+          notes-url: https://go-module.octolab.org/changelog/{tag}/
+      # /hub:check:changelog
+      # hub:check:vanity v1
+      # without a tag, check takes the patch after the latest stable tag;
+      # without the catalog token the admission is not checked, and said so
+      - name: Set up Go for vanity
+        if: ${{ !cancelled() }}
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: Check vanity
+        if: ${{ !cancelled() }}
+        uses: octomation/vanity-action@45cf5bd1e76b59b7d067b9b1f4ff9b735d84bb0d # v0.3.0
+        with:
+          command: check
+          catalog-repository: octolab/vanity
+          packages: all
+          # name: ecosystem/tablo # when the repository name is taken or doesn't fit
+      # /hub:check:vanity
+      # hub:check end

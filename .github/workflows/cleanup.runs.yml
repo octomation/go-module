@@ -16,6 +16,7 @@ on:
           - Continuous delivery
           - Continuous integration
           - Documentation delivery
+          - Hubs
           - Pull request caches cleanup
           - Repository doctor
           - Stale issues cleanup
