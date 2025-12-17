@@ -3,7 +3,8 @@ name: Workflow runs cleanup
 on:
   schedule:
     # a day after the caches cleanup, so its run and the warmup stay readable
-    # until then
+    # until then; the runs of the last week stay, so the runs of a fresh
+    # release stay readable and can be run again
     - cron: 0 6 2 * * # at 06:00 on day-of-month 2, UTC
 
   workflow_dispatch:
@@ -59,7 +60,7 @@ jobs:
               || ''
             }}
           dry_run: ${{ inputs.dry_run && 'true' || 'false' }}
-          retain_days: 0
+          retain_days: ${{ github.event_name == 'schedule' && 7 || 0 }}
           keep_minimum_runs: 0
 
   notify:

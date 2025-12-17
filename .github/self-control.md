@@ -72,8 +72,8 @@ is proven or moved into an issue.
   the caches warmup that follows it, and the runs cleanup (day 2) finish
   green. Proven by their first runs on schedule; a red one is fixed in its
   workflow. Read the logs of the other workflows before day 2: the runs
-  cleanup deletes the runs of every workflow, recent ones included, as it
-  keeps no minimum and no retention days.
+  cleanup deletes the runs of every workflow older than 7 days, as it keeps
+  no minimum.
 - [ ] **File an issue**: find a replacement for CodeClimate, which the
   template no longer uses, to report the quality of the code, also at the
   level of a skill in octomation/maintainer, so that every repository made
