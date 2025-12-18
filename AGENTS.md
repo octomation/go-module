@@ -58,7 +58,7 @@ Between releases the hubs do not follow this repository: a change of the descrip
 <!-- hub:changelog v1 -->
 ### Changelog
 
-Each stable release announces itself in the changelog `octolab/changelog` with `octomation/changelog-action`: the job `changelog` of the release workflow writes one announcement of the tag after the release is published, and the step `Link changelog` of `.github/workflows/cd.hub.yml` gives the other hubs the facts of the announcement (`.hub-links/changelog.json`). The showcase builds its feed and its pages from the announcements.
+Each stable release announces itself in the changelog `octolab/changelog` and in `octopot/kamil.samigullin.info` with `octomation/changelog-action`: the job `changelog` of the release workflow writes one announcement of the tag after the release is published, and the step `Link changelog` of `.github/workflows/cd.hub.yml` gives the other hubs the facts of the announcement (`.hub-links/changelog.json`). The showcase builds its feed and its pages from the announcements.
 
 - Write the note of every release at `docs/content/changelog/vX.Y.Z.md`, or where the input `note` points: its first heading is `# vX.Y.Z — Slogan.`, the slogan at most 48 characters and the same as the title of the GitHub release. Front matter is optional: a `title` equal to the heading and a one-line `description` of at most 400 characters.
 - The picture is `docs/public/thumb.png` of the common block: without it, or with one that fails, the announcement goes out without a picture.

@@ -44,11 +44,12 @@ is proven or moved into an issue.
   and links its GitHub release. Push the note of v1.1.0 only after that run
   is green, and never while it runs. A refused publish goes into an issue
   with its log and holds v1.1.0 back.
-- [ ] **File an issue**: announce a released tag in octolab/changelog. The
-  job `changelog` of `cd.yml` runs only in the run that releases the tag,
-  and the workflow Hubs does not announce, so v1.0.1, released before the
-  Hugs integration, has no announcement yet, while the run of Hubs for it
-  gives the card of the module a link to that announcement.
+- [ ] **File an issue**: announce a released tag in octolab/changelog and
+  octopot/kamil.samigullin.info. The job `changelog` of `cd.yml` runs only
+  in the run that releases the tag, and the workflow Hubs does not announce,
+  so v1.0.1, released before the Hugs integration, has no announcement yet,
+  while the run of Hubs for it gives the card of the module a link to that
+  announcement.
 - [ ] **On the stable release v1.1.0, the first through `cd.hub.yml`, tagged
   by the owner with a signed annotated tag, `git tag -s`**: check what the
   release published, not that its jobs are green:
@@ -57,9 +58,9 @@ is proven or moved into an issue.
     its body;
   - proxy.golang.org serves `go.octolab.org/template/module@v1.1.0`, and the
     card of the module on go.octolab.org names that version;
-  - octolab/changelog announces the release, its record links the GitHub
-    release and the site of the project, and the banner of the site links
-    the GitHub release.
+  - octolab/changelog and octopot/kamil.samigullin.info announce the
+    release, each record links the GitHub release and the site of the
+    project, and the banner of the site links the GitHub release.
 
   Without the credentials of the Releaser app the job `changelog` ends green
   and publishes nothing, and the job `vanity` fails at minting its token:

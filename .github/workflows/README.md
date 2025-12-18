@@ -24,7 +24,7 @@ flowchart LR
   cron([schedule]) --> ci & docs & tools & doctor & caches & runs & stale & pulls
   caches -- completed --> warmup
   dev -- PR closed --> pulls
-  cd --> release[(GitHub release)] & changelog[(octolab/changelog)]
+  cd --> release[(GitHub release)] & changelog[(octolab/changelog)] & maker[(octopot/kamil.samigullin.info)]
   cd --> hubs --> vanity[(octolab/vanity)]
   docs --> pages[(GitHub Pages)]
 ```
@@ -117,7 +117,7 @@ flowchart LR
 ```mermaid
 flowchart LR
   tag([push vX.Y.Z tag]) --> release[release: check the note, create the GitHub release]
-  release --> changelog[changelog: announce in octolab/changelog]
+  release --> changelog[changelog: announce in octolab/changelog and octopot/kamil.samigullin.info]
   release --> hub[hub: call cd.hub.yml]
 ```
 
@@ -127,8 +127,9 @@ flowchart LR
 - The job `release` checks the note with `octomation/changelog-action` and
   creates the GitHub release with its title and body; a release that exists
   is kept.
-- The job `changelog` announces the release in `octolab/changelog` with a
-  token of the App; without the secrets it warns and ends green. Rerun it
+- The job `changelog` announces the release in `octolab/changelog` and in
+  the changelog of the maker's site, `octopot/kamil.samigullin.info`, each
+  with its own token of the App; without the secrets it warns and ends green. Rerun it
   alone when the announcement fails after the release is out.
 - The job `hub` calls [cd.hub.yml](cd.hub.yml) with the tag, in this
   repository only, as hub-check of ci does.
@@ -217,8 +218,9 @@ flowchart LR
   `.github/settings.json`, and that the site serves its pages, assets and its
   own 404 over HTTPS only, names itself by that address, and the default
   address redirects to the domain.
-- Minting a token for `octolab/vanity` and `octolab/changelog` proves the App
-  is still installed on each with access; without the secrets it warns and
+- Minting a token for `octolab/vanity`, `octolab/changelog` and
+  `octopot/kamil.samigullin.info` proves the App is still installed on each
+  with access; without the secrets it warns and
   skips them.
 
 ## caches

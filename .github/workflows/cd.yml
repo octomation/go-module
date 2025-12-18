@@ -97,4 +97,21 @@ jobs:
           catalog-repository: octolab/changelog
           source-tag: ${{ github.ref_name }}
           notes-url: https://go-module.octolab.org/changelog/{tag}/
+      - name: Mint the token of octopot/kamil.samigullin.info
+        if: steps.secrets.outputs.ready == 'true'
+        id: token-2
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ secrets.OCTOLAB_RELEASER_CLIENT_ID }}
+          private-key: ${{ secrets.OCTOLAB_RELEASER_KEY }}
+          owner: octopot
+          repositories: kamil.samigullin.info
+      - name: Announce the release in octopot/kamil.samigullin.info
+        if: steps.secrets.outputs.ready == 'true'
+        uses: octomation/changelog-action@f8c77b1c0667bc560e191a22fac74c1694a422ad # v0.3.1
+        with:
+          token: ${{ steps.token-2.outputs.token }}
+          catalog-repository: octopot/kamil.samigullin.info
+          source-tag: ${{ github.ref_name }}
+          notes-url: https://go-module.octolab.org/changelog/{tag}/
   # /hub:announce:changelog
