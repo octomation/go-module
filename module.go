@@ -22,7 +22,7 @@ import "golang.org/x/time/rate"
 func NewModule() *Module {
 	return &Module{
 		name:    "go.octolab.org/template/module",
-		version: "v1.0.1",
+		version: "v1.1.0",
 	}
 }
 
