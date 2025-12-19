@@ -127,10 +127,11 @@ flowchart LR
 - The job `release` checks the note with `octomation/changelog-action` and
   creates the GitHub release with its title and body; a release that exists
   is kept.
-- The job `changelog` announces the release in `octolab/changelog` and in
-  the changelog of the maker's site, `octopot/kamil.samigullin.info`, each
-  with its own token of the App; without the secrets it warns and ends green. Rerun it
-  alone when the announcement fails after the release is out.
+- The job `changelog` announces the release in every row of its matrix,
+  `octolab/changelog` and the changelog of the maker's site,
+  `octopot/kamil.samigullin.info`, each row a job with its own token of the
+  App; without the secrets it warns and ends green. Rerun the failed jobs
+  when an announcement fails after the release is out.
 - The job `hub` calls [cd.hub.yml](cd.hub.yml) with the tag, in this
   repository only, as hub-check of ci does.
 - The jobs and their regions are written by the hub skills of the Hugs
