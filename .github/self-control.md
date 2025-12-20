@@ -38,15 +38,10 @@ is proven or moved into an issue.
   so a tag its release run did not announce is announced only by hand, as
   v1.0.1, released before the Hugs integration, was announced in both
   changelogs.
-- [ ] **After the first scheduled runs of the maintenance workflows**: the
-  stale issues cleanup and the pull request caches cleanup (daily at 06:00
-  UTC), the caches cleanup (day 1 of each month) with the caches warmup that
-  follows it, and the runs cleanup (day 2) finish green. Proven by their
-  first runs on schedule; a red one is fixed in its workflow. The repository
-  doctor needs no such run: a run started by hand passed every check and
-  minted the tokens of the hubs. Read the logs of the other workflows before
-  day 2: the runs cleanup deletes the runs of every workflow older than 7
-  days, as it keeps no minimum.
+- [ ] **On the first scheduled run of the runs cleanup (day 2 of the
+  month)**: it deletes the runs of every workflow older than 7 days, as it
+  keeps no minimum, so read the logs that still matter before it. Proven
+  when that run is green and the runs of the last 7 days are left.
 - [ ] **File an issue**: find a replacement for CodeClimate, which the
   template no longer uses, to report the quality of the code, also at the
   level of a skill in octomation/maintainer, so that every repository made
