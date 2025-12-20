@@ -3,8 +3,8 @@
 | Workflow | Name | Runs on | Does |
 | --- | --- | --- | --- |
 | [ci](#ci) | Continuous integration | PR and push to main (Go files, `go.mod`, `Makefile`, `Taskfile`, lint config, the cd workflows, `AGENTS.md`, `README.md`, release notes, `docs/public/`), monthly, manual | Lint, tool pins, tests with coverage, the checks of the hubs |
-| [cd](#cd) | Continuous delivery | `vX.Y.Z` tag | Check the note, publish the GitHub release, announce it in the changelog, call the hubs |
-| [hubs](#hubs) | Hubs | called by cd, manual | Link and publish the module to the hubs |
+| [cd](#cd) | Continuous delivery | `vX.Y.Z` tag | Check the note, publish the GitHub release, call the hubs |
+| [hubs](#hubs) | Hubs | called by cd, manual | Link the release, announce it in the changelogs and publish the module to the hubs |
 | [docs](#docs) | Documentation delivery | PR and push to main (`docs/`, `Taskfile`, `bin/lib/`, the local actions), monthly, manual, reusable | Build the site; deploy it to Pages from main |
 | [tools](#tools) | Tools validation | PR and push to main (`tools/`, `Makefile`, the workflows, local actions and scripts, `go.mod`, `README.md`, `docs/content/`), monthly, manual | Install the tools module, check generated code, tool pins and tool vulnerabilities |
 | [doctor](#doctor) | Repository doctor | daily, manual | Compare Pages with `.github/settings.json`, check the live site, the tool pins and the hub tokens |
@@ -24,8 +24,8 @@ flowchart LR
   cron([schedule]) --> ci & docs & tools & doctor & caches & runs & stale & pulls
   caches -- completed --> warmup
   dev -- PR closed --> pulls
-  cd --> release[(GitHub release)] & changelog[(octolab/changelog)] & maker[(octopot/kamil.samigullin.info)]
-  cd --> hubs --> vanity[(octolab/vanity)]
+  cd --> release[(GitHub release)]
+  cd --> hubs --> changelog[(octolab/changelog)] & maker[(octopot/kamil.samigullin.info)] & vanity[(octolab/vanity)]
   docs --> pages[(GitHub Pages)]
 ```
 
@@ -55,8 +55,8 @@ flowchart LR
 
 | Secret | Used by | Purpose |
 | --- | --- | --- |
-| `OCTOLAB_RELEASER_CLIENT_ID` | cd, hubs, doctor | Client ID of the GitHub App "OctoLab Releaser" that writes to the hubs |
-| `OCTOLAB_RELEASER_KEY` | cd, hubs, doctor | Private key of that App |
+| `OCTOLAB_RELEASER_CLIENT_ID` | hubs, doctor | Client ID of the GitHub App "OctoLab Releaser" that writes to the hubs |
+| `OCTOLAB_RELEASER_KEY` | hubs, doctor | Private key of that App |
 | `SLACK_WEBHOOK` | all but cd, the hubs, doctor and pulls | Notifications, optional |
 
 ### Set up GitHub
@@ -73,11 +73,12 @@ a repository made from the template needs it once:
 2. `OCTOLAB_RELEASER_CLIENT_ID` and `OCTOLAB_RELEASER_KEY`: secrets of the
    organization available to this repository, for the GitHub App installed
    on the hubs with Contents: Read and write and Variables: Read. Without
-   them the job `changelog` of cd warns and announces nothing, while the job
-   `vanity` of the hubs fails at minting its token.
-3. The admission of the repository by the owner of the hubs: its id in
-   `PUB_VANITY` and `PUB_CHANGELOG` of the `octolab` organization. The first
-   refused publication prints the command.
+   them the jobs `changelog` and `vanity` of the hubs fail at minting their
+   tokens.
+3. The admission of the repository by the owners of the hubs: its id in
+   `PUB_VANITY` and `PUB_CHANGELOG` of the `octolab` organization and in
+   `PUB_CHANGELOG` of the `octopot` organization, for the changelog of the
+   maker's site. The first refused publication prints the command.
 4. Branch protection of main: require signed commits; `.github/settings.yml`
    cannot set it.
 
@@ -117,8 +118,7 @@ flowchart LR
 ```mermaid
 flowchart LR
   tag([push vX.Y.Z tag]) --> release[release: check the note, create the GitHub release]
-  release --> changelog[changelog: announce in octolab/changelog and octopot/kamil.samigullin.info]
-  release --> hub[hub: call cd.hub.yml]
+  release --> hub[hub: call cd.hub.yml: announce and publish]
 ```
 
 - **A release is a note plus a tag.** Write `docs/content/changelog/<tag>.md`
@@ -127,13 +127,9 @@ flowchart LR
 - The job `release` checks the note with `octomation/changelog-action` and
   creates the GitHub release with its title and body; a release that exists
   is kept.
-- The job `changelog` announces the release in every row of its matrix,
-  `octolab/changelog` and the changelog of the maker's site,
-  `octopot/kamil.samigullin.info`, each row a job with its own token of the
-  App; without the secrets it warns and ends green. Rerun the failed jobs
-  when an announcement fails after the release is out.
 - The job `hub` calls [cd.hub.yml](cd.hub.yml) with the tag, in this
-  repository only, as hub-check of ci does.
+  repository only, as hub-check of ci does: the hubs announce the release
+  and publish the card.
 - The jobs and their regions are written by the hub skills of the Hugs
   plugin; edit outside the regions only.
 
@@ -143,18 +139,36 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  tag[tag: the given or the latest stable tag] --> links[links: changelog and vanity facts] --> vanity[vanity: publish to octolab/vanity]
+  tag[tag: the given or the latest stable tag] --> links[links: changelog and vanity facts]
+  links --> changelog[changelog: announce in octolab/changelog and octopot/kamil.samigullin.info]
+  links --> vanity[vanity: publish to octolab/vanity]
 ```
 
+- `changelog` announces the release in every row of its matrix,
+  `octolab/changelog` and the changelog of the maker's site,
+  `octopot/kamil.samigullin.info`, each row a job with its own token of the
+  App, `hub / Changelog (<owner>/<repo>)` in the run of the release and
+  `Changelog (<owner>/<repo>)` in a run by hand. It
+  keeps the links as the neighbours of the announcement and runs only when
+  the job `links` succeeds, because an announcement is written once; a link
+  step that fails leaves its link out, and the announcement goes out without
+  that neighbour for good. Rerun the failed jobs when an
+  announcement fails after the release is out.
 - `vanity` writes the entry of `go.octolab.org/template/module` and its card
   into `octolab/vanity` with `octomation/vanity-action`, with the facts the
   other channels of the release give.
-- Run it by hand to bring a card up to date without a release; an empty tag
-  means the latest stable release.
-- Without the App secrets the job `vanity` fails at minting its token: its
-  region has no check of them, unlike the job `changelog` of cd.
+- Run it by hand to bring a card up to date without a release, or to
+  announce a released tag that has no announcement yet and holds its note
+  in the tagged commit; an empty tag means the latest stable release. An
+  announcement that exists is left as it is.
+- Without the App secrets the jobs `changelog` and `vanity` fail at minting
+  their tokens: their regions have no check of them.
 - The file belongs to the hub skills: regions between `# hub:` markers are
-  rewritten on every run of a skill.
+  rewritten on every run of a skill, except `hub:publish:changelog`. Its
+  region is kept by hand, as the changelog skill v0.4.1 does not connect
+  this layout: it refuses this project and writes nothing until
+  octomation/changelog-action#11 is released. A repository made from the
+  template edits its rows by hand or deletes the job.
 
 ## docs
 

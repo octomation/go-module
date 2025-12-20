@@ -42,8 +42,8 @@ jobs:
           fi
 
   # the names in the hubs belong to this repository: a repository made from
-  # the template connects its own with the hub skills and drops the last
-  # condition
+  # the template connects its own with the hub skills, edits the rows of the
+  # job changelog of cd.hub.yml by hand, and drops the last condition
   hub:
     needs: [ release ]
     if: ${{ !cancelled() && needs.release.result == 'success' && startsWith(github.ref, 'refs/tags/') && github.repository == 'octomation/go-module' }}
@@ -51,58 +51,3 @@ jobs:
     with:
       tag: ${{ github.ref_name }}
     secrets: inherit
-
-  # hub:announce:changelog v1
-  # the announcement of the release: a job of its own after the release, one
-  # per row of the matrix, so that a failure is rerun alone. A row is a
-  # changelog: add one to announce there too, delete one to stop. Without
-  # the secrets of the App it warns and ends green; the token is minted
-  # without permission-* inputs and gets every permission of the App's
-  # installation, Variables: read among them, which the gate PUB_CHANGELOG
-  # needs
-  changelog:
-    name: Changelog (${{ matrix.owner }}/${{ matrix.repo }})
-    needs: [ release ]
-    if: ${{ !cancelled() && needs.release.result == 'success' && startsWith(github.ref, 'refs/tags/v') }}
-    runs-on: ubuntu-24.04
-    permissions:
-      contents: read
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { owner: octolab, repo: changelog }
-          - { owner: octopot, repo: kamil.samigullin.info }
-    steps:
-      - name: Check the secrets of the App
-        id: secrets
-        env:
-          OCTOLAB_RELEASER_CLIENT_ID: ${{ secrets.OCTOLAB_RELEASER_CLIENT_ID }}
-          OCTOLAB_RELEASER_KEY: ${{ secrets.OCTOLAB_RELEASER_KEY }}
-        shell: bash
-        working-directory: .
-        run: |
-          if [ -n "${OCTOLAB_RELEASER_CLIENT_ID}" ] && [ -n "${OCTOLAB_RELEASER_KEY}" ]; then
-            echo 'ready=true' >> "${GITHUB_OUTPUT}"
-          else
-            echo '::warning title=Changelog::OCTOLAB_RELEASER_CLIENT_ID and OCTOLAB_RELEASER_KEY are not available to this repository; nothing was announced.'
-            echo 'ready=false' >> "${GITHUB_OUTPUT}"
-          fi
-      - name: Mint the token
-        if: steps.secrets.outputs.ready == 'true'
-        id: token
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
-        with:
-          client-id: ${{ secrets.OCTOLAB_RELEASER_CLIENT_ID }}
-          private-key: ${{ secrets.OCTOLAB_RELEASER_KEY }}
-          owner: ${{ matrix.owner }}
-          repositories: ${{ matrix.repo }}
-      - name: Announce the release
-        if: steps.secrets.outputs.ready == 'true'
-        uses: octomation/changelog-action@b8f84e5eb6426046b8c981df3b0ed41fc1a4f7e2 # v0.4.1
-        with:
-          token: ${{ steps.token.outputs.token }}
-          catalog-repository: ${{ matrix.owner }}/${{ matrix.repo }}
-          source-tag: ${{ github.ref_name }}
-          notes-url: https://go-module.octolab.org/changelog/{tag}/
-  # /hub:announce:changelog

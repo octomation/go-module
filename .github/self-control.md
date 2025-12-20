@@ -31,13 +31,32 @@ is proven or moved into an issue.
   the changelog skill again and drop the glob `.github/workflows/cd*.yml`
   that the paths filters of `ci.yml` keep by hand in place of the names of
   the release workflows. Proven when connect accepts the names and reports
-  the workflows up to date.
-- [ ] **File an issue**: announce a released tag in octolab/changelog and
-  octopot/kamil.samigullin.info. The job `changelog` of `cd.yml` runs only
-  in the run that releases the tag, and the workflow Hubs does not announce,
-  so a tag its release run did not announce is announced only by hand, as
-  v1.0.1, released before the Hugs integration, was announced in both
-  changelogs.
+  the workflows up to date. Until octomation/changelog-action#11 is
+  released, connect refuses the project, as the item about it says.
+- [ ] **When octolab/hugs#100 and octomation/changelog-action#11 are
+  released**: run connect of the changelog skill again. The workflows keep
+  the announcement by hand as the publish job `changelog` of `cd.hub.yml`,
+  which takes the links of the other channels, and the skill of
+  changelog-action v0.4.1 refuses to connect such a project. Proven when
+  connect accepts it and reports the workflows up to date with no change to
+  them.
+- [ ] **When octolab/hugs#97 is released**: a link step of the job `links`
+  of `cd.hub.yml` that fails is seen. Today the link steps continue on
+  error, so a failed one leaves `links` green and the announcement is
+  written once without that neighbour. Proven when such a failure stops the
+  announcement or the release goes red, and the skills write it so.
+- [ ] **On the first run of the workflow Hubs after the announcement moved
+  into it**: run Hubs by hand for v1.1.0 from main, `gh workflow run
+  cd.hub.yml --ref main -f tag=v1.1.0`, as a run on the tag takes the
+  `cd.hub.yml` of the tag, without the job. Both v1.1.0 records hold what
+  their rows build: octolab/changelog the link to vanity, and
+  octopot/kamil.samigullin.info the link to octolab/changelog and the link
+  to vanity, in that order; the log of each row prints the record it builds.
+  Proven when the cards of the other channels come out unchanged and both
+  rows of the job `changelog` find their records equal to what they build,
+  with no warning about different bytes. Such a warning leaves the row
+  green, so read the log of each row; a red row or a warning goes into an
+  issue with its log.
 - [ ] **On the first scheduled run of the runs cleanup (day 2 of the
   month)**: it deletes the runs of every workflow older than 7 days, as it
   keeps no minimum, so read the logs that still matter before it. Proven

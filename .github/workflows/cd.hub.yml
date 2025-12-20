@@ -85,6 +85,44 @@ jobs:
           if ((${#files[@]})); then links="$(jq -c -s '.' "${files[@]}")"; fi
           echo "links=${links}" >> "${GITHUB_OUTPUT}"
   # hub:publish begin
+  # hub:publish:changelog v1
+  # the announcement of the release: one job per row of the matrix, so that
+  # a failure is rerun alone. A row is a changelog: add one to announce
+  # there too, delete one to stop. It waits for the links, not for the cards
+  # of the other channels, and keeps the links as its neighbours. An
+  # announcement is written once, so it does not run when the job links
+  # fails; a link step that fails leaves its link out. The region is kept
+  # by hand until the skill of changelog-action writes it
+  changelog:
+    name: Changelog (${{ matrix.owner }}/${{ matrix.repo }})
+    needs: [ tag, links ]
+    if: ${{ !cancelled() && needs.tag.result == 'success' && needs.links.result == 'success' }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { owner: octolab, repo: changelog }
+          - { owner: octopot, repo: kamil.samigullin.info }
+    steps:
+      # no permission-* inputs: the token gets the App's permissions on the
+      # changelog, Contents: write for the commit, Variables: read for
+      # PUB_CHANGELOG, which admits this repository by its id
+      - id: token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ secrets.OCTOLAB_RELEASER_CLIENT_ID }}
+          private-key: ${{ secrets.OCTOLAB_RELEASER_KEY }}
+          owner: ${{ matrix.owner }}
+          repositories: ${{ matrix.repo }}
+      - uses: octomation/changelog-action@b8f84e5eb6426046b8c981df3b0ed41fc1a4f7e2 # v0.4.1
+        with:
+          tag: ${{ needs.tag.outputs.tag }}
+          links: ${{ needs.links.outputs.links }}
+          token: ${{ steps.token.outputs.token }}
+          catalog-repository: ${{ matrix.owner }}/${{ matrix.repo }}
+          notes-url: https://go-module.octolab.org/changelog/{tag}/
+  # /hub:publish:changelog
   # hub:publish:vanity v1
   vanity:
     name: Vanity
