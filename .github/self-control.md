@@ -57,10 +57,6 @@ is proven or moved into an issue.
   with no warning about different bytes. Such a warning leaves the row
   green, so read the log of each row; a red row or a warning goes into an
   issue with its log.
-- [ ] **On the first scheduled run of the runs cleanup (day 2 of the
-  month)**: it deletes the runs of every workflow older than 7 days, as it
-  keeps no minimum, so read the logs that still matter before it. Proven
-  when that run is green and the runs of the last 7 days are left.
 - [ ] **File an issue**: find a replacement for CodeClimate, which the
   template no longer uses, to report the quality of the code, also at the
   level of a skill in octomation/maintainer, so that every repository made
