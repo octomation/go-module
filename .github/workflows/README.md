@@ -148,12 +148,13 @@ flowchart LR
   `octolab/changelog` and the changelog of the maker's site,
   `octopot/kamil.samigullin.info`, each row a job with its own token of the
   App, `hub / Changelog (<owner>/<repo>)` in the run of the release and
-  `Changelog (<owner>/<repo>)` in a run by hand. It
-  keeps the links as the neighbours of the announcement and runs only when
-  the job `links` succeeds, because an announcement is written once; a link
-  step that fails leaves its link out, and the announcement goes out without
-  that neighbour for good. Rerun the failed jobs when an
-  announcement fails after the release is out.
+  `Changelog (<owner>/<repo>)` in a run by hand. It keeps the links as the
+  neighbours of the announcement: a link is a fact of the tag, not a proof
+  of its card, so a card its showcase refuses still stays a neighbour. It
+  runs only when the job `links` succeeds, because an announcement is
+  written once; a link step that fails leaves its link out, and the
+  announcement goes out without that neighbour for good. Rerun the failed
+  jobs when an announcement fails after the release is out.
 - `vanity` writes the entry of `go.octolab.org/template/module` and its card
   into `octolab/vanity` with `octomation/vanity-action`, with the facts the
   other channels of the release give.
@@ -163,12 +164,13 @@ flowchart LR
   announcement that exists is left as it is.
 - Without the App secrets the jobs `changelog` and `vanity` fail at minting
   their tokens: their regions have no check of them.
-- The file belongs to the hub skills: regions between `# hub:` markers are
-  rewritten on every run of a skill, except `hub:publish:changelog`. Its
-  region is kept by hand, as the changelog skill v0.4.1 does not connect
-  this layout: it refuses this project and writes nothing until
+- The file belongs to the hub skills: the regions between `# hub:` markers,
+  all but `hub:publish:changelog`, are rewritten on every run of a skill.
+  That region is kept by hand, as the changelog skill v0.4.1 does not
+  connect this layout: it refuses this project and writes nothing until
   octomation/changelog-action#11 is released. A repository made from the
-  template edits its rows by hand or deletes the job.
+  template edits its rows by hand or deletes the job, and with it the
+  regions `hub:link:changelog` and `hub:check:changelog`.
 
 ## docs
 
