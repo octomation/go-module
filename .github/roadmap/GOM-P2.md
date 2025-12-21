@@ -13,7 +13,7 @@ shortDescription: "Delayed issues for the next time."
 public: false
 closed: false
 createdAt: 2022-05-13T12:35:53Z
-updatedAt: 2026-10-20T07:33:20Z
+updatedAt: 2026-12-17T14:07:50Z
 closedAt: null
 ---
 
@@ -39,5 +39,3 @@ closedAt: null
 - [x] [[GOM-47]] — ci/cd: exclude notification from pull requests · project: template: go-module
 - [x] [[GOM-48]] — ci/cd: update ubuntu image · project: template: go-module
 - [x] [[GOM-49]] — ci/cd: add step `verify` to check consistency · project: template: go-module
-
-<!-- скрыто: 44 карточки (чужие репозитории и черновики): доска приватная, репозиторий публичный -->
