@@ -45,18 +45,6 @@ is proven or moved into an issue.
   error, so a failed one leaves `links` green and the announcement is
   written once without that neighbour. Proven when such a failure stops the
   announcement or the release goes red, and the skills write it so.
-- [ ] **On the first run of the workflow Hubs after the announcement moved
-  into it**: run Hubs by hand for v1.1.0 from main, `gh workflow run
-  cd.hub.yml --ref main -f tag=v1.1.0`, as a run on the tag takes the
-  `cd.hub.yml` of the tag, without the job. Both v1.1.0 records hold what
-  their rows build: octolab/changelog the link to vanity, and
-  octopot/kamil.samigullin.info the link to octolab/changelog and the link
-  to vanity, in that order; the log of each row prints the record it builds.
-  Proven when the cards of the other channels come out unchanged and both
-  rows of the job `changelog` find their records equal to what they build,
-  with no warning about different bytes. Such a warning leaves the row
-  green, so read the log of each row; a red row or a warning goes into an
-  issue with its log.
 - [ ] **File an issue**: find a replacement for CodeClimate, which the
   template no longer uses, to report the quality of the code, also at the
   level of a skill in octomation/maintainer, so that every repository made
