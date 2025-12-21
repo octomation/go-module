@@ -1,8 +1,8 @@
 # AGENTS.md
 
 `go.octolab.org/template/module` is a template of a Go module. Open checks that
-outlive a working session, decisions that are waiting and the follow-ups that
-still need an issue are kept in [.github/self-control.md](.github/self-control.md).
+outlive a working session and decisions that are waiting are kept in
+[.github/self-control.md](.github/self-control.md).
 
 A project is created from this template on GitHub and is then filled with its
 own code and integrations. Read the examples here (the code, the commands, the

@@ -1,9 +1,8 @@
 # Self-control
 
-Open checks that outlive a working session: things to look at later, decisions
-that are waiting, and follow-ups that still need an issue. Each item says when
-to look, what proves it and what to do if it fails. An item is removed once it
-is proven or moved into an issue.
+Open checks that outlive a working session: things to look at later and
+decisions that are waiting. Each item says when to look, what proves it and
+what to do if it fails. An item is removed once it is proven.
 
 ## Watch
 
@@ -15,13 +14,14 @@ is proven or moved into an issue.
   has nothing set up to work with (octomation/go-module#130). Proven when a
   fresh repository made from the template and prepared by the skills is
   green in every workflow, and the skills name what only a person can set.
-- [ ] **File an issue**: find a replacement for Codecov, whose upload the
-  template no longer runs: a repository made from the template has neither a
-  Codecov project nor its token, so the upload did not work there, and the old
-  step only left the failure in the log of a job that passed. The replacement
-  reports coverage in such a repository without a project or a token of its
-  own, also at the level of a skill in octomation/maintainer. The test job
-  still keeps the coverage report as an artifact.
+- [ ] **Waiting for a decision: replace Codecov or bring it back.** The
+  template no longer uploads coverage to Codecov: a repository made from the
+  template has neither a Codecov project nor its token, so the upload did not
+  work there, and the old step only left the failure in the log of a job that
+  passed. Choose the service that reports coverage in such a repository
+  without a project or a token of its own, also at the level of a skill in
+  octomation/maintainer. The test job still keeps the coverage report as an
+  artifact. Proven when CI of the template reports coverage to that service.
 - [ ] **When octolab/hugs#94 is released**: run connect of the hub skills
   again and drop what the template keeps by hand outside their regions: the
   condition on `github.repository` of the job `hub` in `cd.yml` and of the
@@ -45,10 +45,12 @@ is proven or moved into an issue.
   error, so a failed one leaves `links` green and the announcement is
   written once without that neighbour. Proven when such a failure stops the
   announcement or the release goes red, and the skills write it so.
-- [ ] **File an issue**: find a replacement for CodeClimate, which the
-  template no longer uses, to report the quality of the code, also at the
-  level of a skill in octomation/maintainer, so that every repository made
-  from a template gets it the same way.
+- [ ] **Waiting for a decision: replace CodeClimate or bring it back.**
+  The template no longer uses CodeClimate, so nothing reports the quality
+  of the code. Choose the service that does, also at the level of a skill
+  in octomation/maintainer, so that every repository made from a template
+  gets it the same way. Proven when CI of the template reports the quality
+  of the code to that service.
 - [ ] **On the first Nextra release after 4.6.1** (shuding/nextra#4990): move
   the `nextra-theme-docs` override in `docs/package.json` to zod 4.6.6 or
   later, or drop it, and drop the katex and minimatch overrides its own
@@ -69,21 +71,23 @@ Overrides in `docs/package.json`:
 The update removed integrations that no longer worked. Each item says what
 went and what brings it back, or drops what is left of it.
 
-- [ ] **File an issue: egg**. https://egg.octolab.org/, the site of the egg
-  tool, does not open, and the README and the docs no longer link it.
-  `go-deps-check`, `go-deps-update` and `go-tools-check` of the Makefile
-  still call `egg` when it is on `PATH` and skip it silently when it is
-  not. Decide: bring egg back on top of the `tool` directive of
-  `tools/go.mod` and link its site again, or drop the calls from the
-  Makefile.
-- [ ] **File an issue**: install gh and gum for the tasks of
-  `bin/lib/tools/github.bash` again. `run tools install` fetched them from
-  install.octolab.org/vendor, which answers 404, so the task and `@install`
-  are gone and the tasks that call `gh workflow` and `gum choose` need both
-  installed by hand. Bring them back from a source that serves them, such as
-  the releases of cli/cli and charmbracelet/gum, or drop the tasks that need
-  them. Proven when `run tools install` on a clean machine puts both into
-  `bin/` and the tasks run.
+- [ ] **Waiting for a decision: bring egg back or drop it.**
+  https://egg.octolab.org/, the site of the egg tool, does not open, and the
+  README and the docs no longer link it. `go-deps-check`, `go-deps-update`
+  and `go-tools-check` of the Makefile still call `egg` when it is on `PATH`
+  and skip it silently when it is not. Bring egg back on top of the `tool`
+  directive of `tools/go.mod` and link its site again, or drop the calls
+  from the Makefile. Proven when the Makefile either calls an egg that
+  installs and its site opens, or no longer names egg.
+- [ ] **Waiting for a decision: install gh and gum again or drop the tasks
+  that need them.** `run tools install` fetched them for the tasks of
+  `bin/lib/tools/github.bash` from install.octolab.org/vendor, which answers
+  404, so the task and `@install` are gone and the tasks that call
+  `gh workflow` and `gum choose` need both installed by hand. Bring them back
+  from a source that serves them, such as the releases of cli/cli and
+  charmbracelet/gum, or drop the tasks that need them. Proven when
+  `run tools install` on a clean machine puts both into `bin/` and the tasks
+  run, or when no task needs them.
 
 ## Checks by occasion
 
