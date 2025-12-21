@@ -6,11 +6,11 @@ number: 2
 url: https://github.com/octomation/go-module/milestone/2
 title: "Ready to scale, v1.1"
 state: OPEN
-openIssueCount: 6
-closedIssueCount: 18
+openIssueCount: 5
+closedIssueCount: 19
 dueOn: null
 createdAt: 2023-03-19T07:19:09Z
-updatedAt: 2026-12-17T13:58:49Z
+updatedAt: 2026-12-18T10:09:01Z
 closedAt: null
 ---
 
@@ -41,7 +41,7 @@ Code scanner integrations and automated quality controls.
 - [ ] [[GOM-99]] — tools: try golangci-lint fmt in place of goimports
 - [x] [[GOM-100]] — docs: migrate to nextra 4
 - [x] [[GOM-101]] — tools: support go tool command
-- [ ] [[GOM-102]] — dev: support AGENTS.md
+- [x] [[GOM-102]] — dev: support AGENTS.md
 - [x] [[GOM-103]] — ci/cd: update dependencies weekly on Monday after a cooldown
 
 ## Pull requests

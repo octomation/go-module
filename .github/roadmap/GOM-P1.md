@@ -38,7 +38,7 @@ closedAt: null
 - [x] [[GOM-97]] — dev: drop unsupported go versions
 - [x] [[GOM-98]] — ci/cd: add renovate as alternative to dependabot
 - [ ] [[GOM-99]] — tools: try golangci-lint fmt in place of goimports
-- [ ] [[GOM-102]] — dev: support AGENTS.md
+- [x] [[GOM-102]] — dev: support AGENTS.md
 - [x] [[GOM-103]] — ci/cd: update dependencies weekly on Monday after a cooldown
 
 ## To do
