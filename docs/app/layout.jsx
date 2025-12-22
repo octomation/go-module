@@ -1,62 +1,37 @@
-import { Footer, Layout, Navbar } from 'nextra-theme-docs'
-import { Banner, Head } from 'nextra/components'
-import { getPageMap } from 'nextra/page-map'
-import 'nextra-theme-docs/style.css'
-import './globals.css'
+import '@fontsource-variable/archivo/wdth.css'
+import '@fontsource-variable/jetbrains-mono/wght.css'
+import '../kit/styles/index.css'
+import { Chrome } from '../kit/chrome.jsx'
+import { paletteIndex } from '../kit/content.mjs'
+import { site } from '../site.config.mjs'
 import { siteUrl } from '../site.mjs'
-import { groupReleases } from '../navigation.mjs'
+
+const base = process.env.BASE_PATH || ''
 
 export const metadata = {
-  title: { default: 'Typical Go module', template: '%s · Typical Go module' },
-  description: '📐 Template for a typical module written in Go.',
+  title: { default: site.name, template: `%s · ${site.name}` },
+  description: site.description,
   metadataBase: new URL(siteUrl),
-  icons: { icon: `${process.env.BASE_PATH || ''}/icon.svg` },
+  icons: { icon: `${base}/icon.svg` },
 }
 
-function withExportLinks(items) {
-  return items.map(item => ({
-    ...item,
-    ...('frontMatter' in item && { href: item.href || `${item.route.replace(/\/$/, '')}/` }),
-    ...(item.children && { children: withExportLinks(item.children) }),
-  }))
-}
+export const viewport = { themeColor: '#0b0d12', colorScheme: 'dark' }
+
+// Runs before the first paint: marks that the scripts are on, and raises the
+// plate for a visitor who comes from a sibling site (#from=<slug>). If the page
+// never comes alive, the marks are taken back so that nothing stays hidden.
+const boot = `(function(){var d=document.documentElement;d.classList.add('js');try{var m=/[#&]from=([a-z-]+)/.exec(location.hash);if(m){d.dataset.from=m[1];d.dataset.handoff='arrive';history.replaceState(null,'',location.pathname+location.search)}}catch(e){}setTimeout(function(){if(!('live' in d.dataset)){d.classList.remove('js');delete d.dataset.handoff}},6000)})()`
 
 export default async function RootLayout({ children }) {
   return (
-    <html lang="en" dir="ltr" suppressHydrationWarning>
-      <Head />
+    <html lang="en" dir="ltr" data-site={site.kind} style={{ '--accent': site.accent, '--hue': site.hue, '--art': `url(${base}/art/${site.kind}.webp)` }} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: boot }} />
+      </head>
       <body>
-        <Layout
-          banner={
-            <Banner storageKey="v1.1.0">
-              <a href="https://github.com/octomation/go-module/releases/tag/v1.1.0" target="_blank">
-                🎉 Typical Go module v1.1.0 is released. Read more →
-              </a>
-            </Banner>
-          }
-          navbar={
-            <Navbar
-              logo={<>
-                <img width={24} height={24} src="https://cdn.octolab.org/geek/octolab.png" alt="OctoLab" />
-                <span>Typical Go module</span>
-              </>}
-              projectLink="https://github.com/octomation/go-module"
-            />
-          }
-          pageMap={withExportLinks(groupReleases(await getPageMap()))}
-          docsRepositoryBase="https://github.com/octomation/go-module/tree/main/docs"
-          footer={
-            <Footer>
-              <span>
-                MIT {new Date().getFullYear()} © <a href="https://github.com/octolab" target="_blank">OctoLab</a>.
-              </span>
-            </Footer>
-          }
-          search={null}
-          feedback={{ content: 'Question? Give us feedback', link: 'https://github.com/octomation/go-module/discussions/new/choose' }}
-        >
+        <Chrome site={site} index={await paletteIndex()}>
           {children}
-        </Layout>
+        </Chrome>
       </body>
     </html>
   )
