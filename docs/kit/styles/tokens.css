@@ -1,0 +1,70 @@
+/* The tokens of the family. A site names itself in <html data-site> and gives two
+   values, --hue and --accent; every other colour is derived from them. */
+
+@property --accent {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #5ccfff;
+}
+
+:root {
+  color-scheme: dark;
+  --hue: 222;
+  --accent: #5ccfff;
+
+  --bg: oklch(0.105 0.012 var(--hue));
+  --bg-raise: oklch(0.14 0.014 var(--hue));
+  --bg-high: oklch(0.18 0.016 var(--hue));
+  --bg-glass: oklch(0.12 0.014 var(--hue) / 0.72);
+  --veil: oklch(0.105 0.012 var(--hue) / 0.8);
+  --line: oklch(1 0 0 / 0.085);
+  --line-strong: oklch(1 0 0 / 0.17);
+  --ink: oklch(0.975 0.005 var(--hue));
+  --ink-2: oklch(0.8 0.012 var(--hue));
+  --ink-3: oklch(0.61 0.016 var(--hue));
+  --ink-4: oklch(0.44 0.016 var(--hue));
+  --accent-ink: oklch(0.15 0.03 var(--hue));
+  --accent-soft: color-mix(in oklch, var(--accent) 13%, transparent);
+  --accent-faint: color-mix(in oklch, var(--accent) 6%, transparent);
+  --accent-line: color-mix(in oklch, var(--accent) 40%, transparent);
+  --ok: oklch(0.82 0.19 150);
+  --warn: oklch(0.84 0.16 85);
+
+  --font-display: 'Archivo Variable', 'Archivo', 'Helvetica Neue', Arial, sans-serif;
+  --font-text: 'Archivo Variable', 'Archivo', 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+
+  /* the width and the weight of the display type: the family widens as it grows;
+     --glyph is the width of an average letter of that type, in ems */
+  --wdth: 100%;
+  --wght: 700;
+  --glyph: 0.5;
+
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.6, 0, 0.9, 0.3);
+
+  --bar: 60px;
+  --gutter: clamp(20px, 4.2vw, 64px);
+  --max: 1480px;
+  --radius: 6px;
+  --radius-l: 14px;
+}
+
+html[data-site='module'] {
+  --wdth: 88%;
+  --wght: 760;
+  --glyph: 0.46;
+}
+
+html[data-site='tool'] {
+  --wdth: 104%;
+  --wght: 730;
+  --glyph: 0.53;
+}
+
+html[data-site='service'] {
+  --wdth: 122%;
+  --wght: 690;
+  --glyph: 0.61;
+}
