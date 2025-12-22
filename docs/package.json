@@ -6,16 +6,15 @@
     "start": "next start"
   },
   "dependencies": {
+    "@fontsource-variable/archivo": "^5.3.1",
+    "@fontsource-variable/jetbrains-mono": "^5.3.1",
     "next": "^16.5.3",
     "nextra": "^4.6.1",
-    "nextra-theme-docs": "^4.6.1",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "three": "^0.187.0"
   },
   "overrides": {
-    "nextra-theme-docs": {
-      "zod": "4.1.12"
-    },
     "speech-rule-engine@4.1.4": {
       "@xmldom/xmldom": "^0.9.12"
     },

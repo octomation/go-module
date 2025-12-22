@@ -51,11 +51,10 @@ what to do if it fails. An item is removed once it is proven.
   in octomation/maintainer, so that every repository made from a template
   gets it the same way. Proven when CI of the template reports the quality
   of the code to that service.
-- [ ] **On the first Nextra release after 4.6.1** (shuding/nextra#4990): move
-  the `nextra-theme-docs` override in `docs/package.json` to zod 4.6.6 or
-  later, or drop it, and drop the katex and minimatch overrides its own
-  ranges cover. Proven when `npm audit` in `docs/` is clean and the site
-  builds.
+- [ ] **On the first Nextra release after 4.6.1** (shuding/nextra#4990): drop
+  the katex and minimatch overrides in `docs/package.json` that its own
+  ranges cover. Proven when `npm audit` in `docs/` stays clean and the site
+  builds without them.
 
 Overrides in `docs/package.json`:
 
@@ -63,7 +62,6 @@ Overrides in `docs/package.json`:
 | --- | --- | --- |
 | katex | `^0.18.2` | advisories below 0.18.2; Nextra and mermaid ask for 0.16 |
 | minimatch | `^11.0.1` | advisories below 11.0.1; Nextra → ts-morph asks for 10 |
-| zod | `4.1.12` under `nextra-theme-docs` | **kept vulnerable on purpose**: newer zod breaks Nextra 4.6.1 (shuding/nextra#5036). It validates the repository's own config at build time only; the alert (GHSA-mrhx-c7xc-m3w5) is dismissed as a tolerable risk |
 | @xmldom/xmldom | `^0.9.12` under `speech-rule-engine@4.1.4` | advisories of the version speech-rule-engine asks for |
 
 ## Integrations to bring back
