@@ -1,0 +1,134 @@
+---
+title: Quick start
+description: From "Use this template" to your own Go module with a green CI run and a live site, in seven steps.
+---
+
+You need Git, Make, bash 4 or newer and Go 1.26 or newer. Three more tools are optional: the GitHub CLI `gh` for the commands that talk to GitHub, Docker to run the tests on another Go version, and Node.js 24 to build the documentation site.
+
+<Steps>
+
+### Create the repository
+
+<Tabs items={['Button', 'GitHub CLI']}>
+  <Tab>
+
+    Open [github.com/octomation/go-module/generate](https://github.com/octomation/go-module/generate), the page behind **Use this template**, choose the owner and the name, and create the repository.
+
+  </Tab>
+  <Tab>
+
+    ```sh
+    gh repo create my-org/my-module --public --template octomation/go-module
+    ```
+
+    Add `--clone` to clone the repository in the same command.
+
+  </Tab>
+</Tabs>
+
+The new repository holds the files of the template: the example module, the Makefile, the Taskfile, the workflows and the documentation site.
+
+### Clone it
+
+```sh
+git clone https://github.com/my-org/my-module.git
+cd my-module
+```
+
+### Rename the module
+
+```sh
+./Taskfile init github.com/my-org/my-module
+```
+
+`init` takes one argument, the new module path, and runs from the repository root. It does four things in this order:
+
+1. reads the current path with `go list -m`, which is `go.octolab.org/template/module`;
+2. runs `go mod edit -module` with the new path;
+3. replaces the old path with the new one in every `*.go` file, so the imports of the tests and the name inside `module.go` follow;
+4. runs `make tools format`, which installs the pinned tools into `bin/` and formats the code with `goimports`.
+
+The Taskfile needs bash 4 or newer and stops with `bash version 4 or higher is required` on an older one. The `/bin/bash` of macOS is 3.2, so a newer bash must come first on `PATH` there.
+
+<Callout type="warning">`init` passes `-type file` to `find`. The BSD `find` of macOS accepts it, GNU `find` does not: on Linux `init` stops after the second step, with `go.mod` renamed and the Go files untouched. Run the commands below instead.</Callout>
+
+```sh
+go mod edit -module github.com/my-org/my-module
+find . -type f -name '*.go' -exec sed -i 's|go.octolab.org/template/module|github.com/my-org/my-module|g' {} +
+make tools format
+```
+
+The package is still named `module`, and the README, `AGENTS.md`, the release notes and a few addresses in `.github/` still name the template. [What's in the box](/docs/tour/) lists them.
+
+### Set up the working copy
+
+```sh
+make setup
+```
+
+It sets `core.autocrlf` to `input`, replaces the hooks in `.git/hooks` with `post-merge`, `pre-commit` and `pre-push` of the template, downloads the modules, and installs the pinned tools into `bin/<os>/<arch>/`.
+
+### Run the checks
+
+```sh
+make check
+```
+
+It runs `golangci-lint run ./...` and then `go test -race -timeout 1s` over every package. A bare `make` does the same. Both must pass before you push: the `pre-push` hook runs this target again.
+
+### Push
+
+```sh
+git add -A
+git commit -m "feat: rename the module"
+git push origin main
+```
+
+The `pre-commit` hook compiles the packages and their tests with `make go-check`. On GitHub the push starts two workflows, because `go.mod` and the Go files changed:
+
+- `Continuous integration` runs the linter, `make fast-check` and the tool pins check in one job, and the tests on Go 1.26, Go 1.27 and the latest Go release in three more.
+- `Tools validation` installs the tools module and checks its pins.
+
+Open the Actions tab of the repository and wait for both to turn green.
+
+<Callout type="warning">The job `Testing (1.27.x)` also runs the example integration test. It requests `https://<module path>/?go-get=1` and fails unless the page declares the module path in a `go-import` meta tag. GitHub serves that tag for a public repository under `github.com/<owner>/<repo>`; a private repository, or a vanity host without such a page, does not. If the job fails on `TestIntegration`, replace the example: see [The example module](/docs/module/).</Callout>
+
+### Turn on the site
+
+Edit `.github/settings.json`: put your own domain into `pages.cname`, or delete the `cname` line to use the default address `https://<owner>.github.io/<repo>/`.
+
+```json filename=".github/settings.json"
+{
+  "pages": {
+    "https_enforced": true,
+    "build_type": "workflow"
+  }
+}
+```
+
+Open Settings → Pages of the repository and set Source to **GitHub Actions**; with a custom domain, enter it there and turn on Enforce HTTPS. Then push the change:
+
+```sh
+git add .github/settings.json
+git commit -m "docs: serve the site from this repository"
+git push origin main
+```
+
+Run `Documentation delivery` once by hand, because this push touches no file of the site. Use the command below, or **Run workflow** on the page of the workflow in the Actions tab:
+
+```sh
+gh workflow run cd.docs.yml
+```
+
+It builds the site from `docs/` and deploys it to GitHub Pages from `main`. `Repository doctor` compares the Pages settings with `.github/settings.json` every day. Until Pages is on, the delivery fails on `main`; until the file also names the address Pages serves, the doctor fails.
+
+</Steps>
+
+From here on, a push to `main` lints and tests the module when it changes the code, and rebuilds the site when it changes `docs/`. Next, replace the example code and cut the first release.
+
+<Callout type="agent">Read `AGENTS.md` at the repository root before the first command, then follow [For agents](/docs/agents/): it gives the same steps in the order an agent runs them.</Callout>
+
+<Cards>
+  <Card title="What's in the box" href="/docs/tour/">Every file: the example to replace, the infrastructure to keep.</Card>
+  <Card title="The example module" href="/docs/module/">What the example shows and how to put your code in its place.</Card>
+</Cards>

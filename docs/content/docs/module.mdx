@@ -1,0 +1,171 @@
+---
+title: The example module
+description: What module.go and the integration test show, how the vanity import path and go doc work, and how to put your own code in their place.
+---
+
+The four Go files in the repository root are an example. They show what a module made from the template can hold: a documented API, a unit test, a test that needs the network, a generated artifact and a dependency. Replace them with your code.
+
+## The package
+
+```go filename="module.go"
+// Package module provides a template for a typical module written in Go.
+//
+// It's a good starting point to build your module from scratch and
+// not to think about boring stuff such as ci/cd configuring and
+// docs publishing.
+//
+// To learn more about the module, read the docs:
+//
+//	go doc -all .
+//
+// Want to know how to write Go doc comments?
+// Read the official [guide].
+//
+// [guide]: https://go.dev/doc/comment.
+package module
+
+import "golang.org/x/time/rate"
+
+// NewModule returns a new module with [golang.org/x/time/rate.Sometimes].
+//
+//go:generate echo Module{Limit: rate.Sometimes{once}}
+func NewModule() *Module {
+	return &Module{
+		name:    "go.octolab.org/template/module",
+		version: "v1.1.0",
+	}
+}
+
+// A Module is a stub to show how to describe a type.
+type Module struct {
+	// Limit is a module rate limit.
+	Limit rate.Sometimes
+
+	name    string
+	version string // version of the module
+}
+```
+
+The file shows:
+
+- a package comment with a code block and a link, in the syntax of Go doc comments;
+- a constructor and a type with a documented exported field and two unexported ones;
+- a doc link to a symbol of another module, `[golang.org/x/time/rate.Sometimes]`;
+- a `go:generate` directive, which `make generate` runs;
+- one dependency, `golang.org/x/time`, required in `go.mod`.
+
+`name` and `version` are plain strings. `./Taskfile init` rewrites `name` together with the module path; nothing updates `version`.
+
+## The unit test
+
+`module_test.go` is in the external package `module_test`, so it uses the module the way an importer does. It calls `Limit.Do` three times and expects the function to run once, which is what a zero `rate.Sometimes` does.
+
+```sh
+make test
+```
+
+## The integration test
+
+`integration.go` adds two functions: `PanicOnErr`, which panics on an error, and `Ping`, which requests the go-get page of the module and reports whether the page declares the module path.
+
+`integration_test.go` starts with a build constraint, so `make test` does not compile it:
+
+```go filename="integration_test.go"
+//go:build integration
+```
+
+`make test-with-coverage` adds the tag, raises the timeout to 5s and writes the coverage profile to `c.out`. CI runs it in the job on Go 1.27.
+
+```sh
+make test-with-coverage
+```
+
+The test needs the network, and it needs the import path of the module to be served. See the next section.
+
+## The vanity import path
+
+The module path is `go.octolab.org/template/module`, and the code lives in [octomation/go-module](https://github.com/octomation/go-module) on GitHub. The path works because the host answers a go-get request with the place of the code:
+
+```text
+https://go.octolab.org/template/module/?go-get=1
+```
+
+The page carries a `go-import` meta tag in the form the `go` command expects:
+
+```text
+<meta name="go-import" content="import-prefix vcs repo-root">
+```
+
+`Ping` requests that address for the name of the module and returns true when the first field of the tag is the module path. This is why the test goes red when the path is not served:
+
+- A path under `github.com/<owner>/<repo>` of a public repository needs nothing: GitHub serves the tag.
+- A private repository does not serve the tag to an anonymous request.
+- A vanity path needs a go-get page on your host.
+
+## The documentation of the package
+
+```sh
+make go-docs
+```
+
+It runs `go doc -all .` and prints the package comment, the functions and the type with their comments. After a release, the same text is on pkg.go.dev under the module path; the badge in the README of the template points to [pkg.go.dev/go.octolab.org/template/module](https://pkg.go.dev/go.octolab.org/template/module).
+
+To read the example without cloning it, fetch it as a dependency:
+
+```sh
+go get go.octolab.org/template/module@v1.1.0
+```
+
+## Replace it
+
+<Steps>
+
+### Rename the module
+
+If you have not yet, run `init` with your path. [Quick start](/docs/) describes what it does and what to run on Linux.
+
+```sh
+./Taskfile init github.com/my-org/my-module
+```
+
+### Rename the package and write your code
+
+Change `package module` to your name in the Go files, and `package module_test` in the tests. Rename `module.go` and `module_test.go` to match, and replace their contents.
+
+### Decide on the integration test
+
+Delete `integration.go` and `integration_test.go`, or write your own tests behind the same build constraint. `make test-with-coverage` passes the tag `integration` either way, and CI keeps running it on Go 1.27.
+
+### Tidy the dependencies
+
+```sh
+make go-deps-tidy
+```
+
+It runs `go mod tidy` and drops `golang.org/x/time` when your code no longer imports it.
+
+### Regenerate, format and check
+
+```sh
+make generate
+make check
+```
+
+`generate` runs your `go:generate` directives and formats the result with `goimports`; `check` runs the linter and the tests.
+
+### Read your documentation
+
+```sh
+make go-docs
+```
+
+Fix the package comment until this output is what you want a user of the module to read.
+
+</Steps>
+
+<Callout type="agent">The example is a scaffold, not a defect: do not repair it, replace it with the code of the project. Keep the package comment, the doc comments of every exported name and a test in the external test package, as the example does.</Callout>
+
+<Cards>
+  <Card title="CI" href="/docs/ci/">What runs on your code after the push.</Card>
+  <Card title="Releasing" href="/docs/release/">A note plus a signed tag.</Card>
+</Cards>

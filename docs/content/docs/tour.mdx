@@ -1,0 +1,84 @@
+---
+title: What's in the box
+description: The map of the repository, file by file. What is the example to replace, what is infrastructure to keep, and what still names the template.
+---
+
+A repository made from the template holds three kinds of files: the example, which you replace; the infrastructure, which you keep and extend; and a few files that name the template until you edit them.
+
+```text
+.
+├── module.go, module_test.go             the example module and its test
+├── integration.go, integration_test.go   the example integration test
+├── go.mod, go.sum                        the module and its one dependency
+├── Makefile                              the targets of every day and of CI
+├── Taskfile, bin/lib/                    the tasks, in bash
+├── bin/activate                          the pinned tools on your PATH
+├── tools/go.mod                          the pinned tools
+├── .golangci.yml                         the linter configuration
+├── docs/                                 the documentation site
+├── .github/                              the workflows and what they read
+├── AGENTS.md                             the instructions for coding agents
+├── README.md, LICENSE
+└── .env.example, .gitattributes, .gitignore
+```
+
+## The example: replace it
+
+| Path | What it shows |
+| --- | --- |
+| `module.go` | A documented package, a constructor, a type and a `go:generate` directive. |
+| `module_test.go` | A test in the external package `module_test`. |
+| `integration.go`, `integration_test.go` | A function that calls the network, and its test behind the build tag `integration`. |
+| `go.mod`, `go.sum` | The module path `go.octolab.org/template/module`, the line `go 1.26.0` and one dependency, `golang.org/x/time`. |
+| `README.md` | The README of the template: its badges, its quick start, its links. |
+| `docs/content/changelog/` | The release notes of the template: `v1.0.0.md`, `v1.0.1.md`, `v1.1.0.md`. |
+| `docs/public/thumb.png`, `docs/public/icon.svg` | The picture of the template, 1200×630, and its square mark. |
+
+[The example module](/docs/module/) walks through the code and replaces it step by step.
+
+## The infrastructure: keep it
+
+| Path | What it is for |
+| --- | --- |
+| `Makefile` | The targets for setup, linting, tests, formatting, the tools and the checks of CI. See [Daily workflow](/docs/workflow/). |
+| `Taskfile` | The entry point of the bash tasks: it loads `bin/lib/` and runs the task you name. |
+| `bin/lib/` | The tasks themselves (`core/init.bash`, `core/refresh.bash`, `docs/docs.bash`, `tools/tools.bash`, `tools/github.bash`), their helpers, and the git hooks in `git/hooks/`. |
+| `bin/activate` | A script to `source`: it puts `bin/<os>/<arch>/`, where the tools are installed, first on `PATH`. |
+| `tools/go.mod` | A module of its own that pins golangci-lint, mockgen, goimports and govulncheck with the `tool` directive. |
+| `.golangci.yml` | The configuration of golangci-lint v2: the `standard` set plus `bodyclose`, `exhaustive`, `gocritic` and `noctx`. |
+| `docs/` | The documentation site: the pages in `docs/content/`, the release notes in `docs/content/changelog/`, the static files in `docs/public/`. |
+| `.github/workflows/` | Eleven workflows and a `README.md` that describes each. See [CI](/docs/ci/), [Releasing](/docs/release/) and [Upkeep](/docs/upkeep/). |
+| `.github/actions/notify/` | The local action behind every `Notifying` job: one Slack message per run. |
+| `.github/scripts/` | `pages.mjs` and `tool-pins-check.mjs`: the checks of the Pages site and of the pinned versions, written for Node.js without dependencies. |
+| `.github/dependabot.yml` | Four update configurations: the actions, the module, the site, the tools. |
+| `.gitattributes` | LF line endings for Go files, `go.sum` marked as generated, and what `git archive` leaves out. |
+| `.gitignore` | The folders of coding agents, `/vendor/`, coverage output and `.env` files. |
+| `.env.example` | Names `GITHUB_TOKEN`. The Taskfile loads `.env` when the file is there; git ignores it. |
+
+## Still naming the template: edit it
+
+`./Taskfile init` renames the module in `go.mod` and in the Go files only. These places keep the names of the template:
+
+| Where | What to change |
+| --- | --- |
+| `.github/settings.json` | `pages.cname` is `go-module.octolab.org`. Set your domain or delete the line. |
+| `.github/workflows/cd.yml`, `ci.yml`, `cd.hub.yml` | The input `notes-url` is `https://go-module.octolab.org/changelog/{tag}/`. It is the address of a release note on your site. |
+| `.github/workflows/ci.yml`, `cd.yml` | The jobs `hub-check` and `hub` run only when `github.repository` is `octomation/go-module`. See [Releasing](/docs/release/). |
+| `AGENTS.md` | The first line names the module of the template; the `hub:` blocks name its showcases. See [For agents](/docs/agents/). |
+| `Makefile`, `bin/activate` | `GOPRIVATE` is `go.octolab.org`. Name the hosts of your own private modules. |
+| `module.go` | The package clause is still `package module`, and the `version` string is the release of the template. |
+| `LICENSE` | The MIT license with the copyright line of OctoLab. |
+| `.github/settings.yml` | Repository settings and labels for the Settings app. Nothing reads it unless you install that app. |
+
+## The records of the template
+
+These files describe octomation/go-module itself, not your project.
+
+- `.github/issues/`, `.github/roadmap/` and `.github/reviews/` are its backlog, its milestones and project boards, and its code review reports, kept as Markdown. Delete them, or keep your own records there.
+- `.github/self-control.md` lists the open checks and the waiting decisions of the template.
+- `.github/integrations/` holds examples to copy by hand: jobs and configurations for CodeQL, Qodana and SonarQube Cloud. Nothing reads the folder.
+
+<Cards>
+  <Card title="Daily workflow" href="/docs/workflow/">The targets and tasks you run every day.</Card>
+  <Card title="The example module" href="/docs/module/">Replace the example with your own code.</Card>
+</Cards>

@@ -1,0 +1,145 @@
+---
+title: Daily workflow
+description: The Make targets and Taskfile commands of every day, the pinned tools and how to reach them, and the tests on another Go version in Docker.
+---
+
+Two entry points cover the daily work: `make <target>` for the Go side, and `./Taskfile <task>` for what needs a script. Both run from the repository root.
+
+## Make targets
+
+| Target | What it does |
+| --- | --- |
+| `make setup` | Configures git, installs the git hooks, downloads the modules and installs the pinned tools. Run it once after cloning. |
+| `make check` | Runs `lint` and `test`. It is the default goal, so a bare `make` runs it. |
+| `make lint` | Runs `golangci-lint run ./...` with the configuration of `.golangci.yml`. |
+| `make test` | Runs `go test -race -timeout 1s` over every package. |
+| `make test-with-coverage` | Runs the tests with the build tag `integration`, the race detector and a timeout of 5s, and writes the coverage profile to `c.out`. |
+| `make format` | Runs `goimports -w` with the module path as the local prefix. |
+| `make generate` | Runs `go generate`, then `format`. |
+| `make fast-check` | Runs what the lint job of CI runs after the linter: see below. |
+| `make deps` | Downloads the modules of `go.mod`. |
+| `make tools` | Installs the tools of `tools/go.mod` into `bin/<os>/<arch>/`. |
+| `make env` | Prints the Go environment of the Makefile, the tools directory and `PATH`. |
+| `make find-todos` | Lists every `TODO:` note and every `SkipNow` call in the tree. It never fails. |
+| `make go-docs` | Prints the documentation of the package with `go doc -all .`. |
+| `make help` | Lists every target. |
+
+The tests of a package must finish within one second by default. Raise the timeout for one run:
+
+```sh
+make test TIMEOUT=5s
+```
+
+Put `verbose` before a target to see each command and to pass `-v` to `go test`:
+
+```sh
+make verbose test
+```
+
+`make fast-check` is the check of the repository state. It lists the to-dos, compiles the packages and their tests without running them, runs `go mod verify` and `govulncheck`, then `go mod tidy` and `go generate`, and fails if any of that leaves an uncommitted or untracked file. Commit first, then run it:
+
+```sh
+make fast-check
+```
+
+`make go-deps-update` moves every direct dependency to its latest version, and `make go-tools-update` does the same for the tools. The targets `update` and `docs` are reserved and do nothing yet.
+
+<Callout type="warning">`make clean` runs `go clean -modcache`: it empties the module cache of the whole machine, not only of this repository. `make drop` also runs `git clean -fdx` and deletes every untracked and ignored file.</Callout>
+
+## Git hooks
+
+`make setup` copies three hooks from `bin/lib/git/hooks/` into `.git/hooks/` and removes the hooks that were there.
+
+| Hook | Runs | Effect |
+| --- | --- | --- |
+| `pre-commit` | `make go-check` | A commit that does not compile is refused. |
+| `pre-push` | `make check` | A push that fails the linter or the tests is refused. |
+| `post-merge` | `make git-hooks go-deps-fetch go-tools-install` | After a merge, the hooks, the modules and the tools follow the new state. |
+
+`make git-unhook` removes them.
+
+## Taskfile commands
+
+The Taskfile is a bash script that runs the task you name. The README of the template shortens it with an alias:
+
+```sh
+alias run=./Taskfile
+run help
+```
+
+`run help` prints the usage line and the list of tasks. The Taskfile needs bash 4 or newer.
+
+| Command | What it does |
+| --- | --- |
+| `run init github.com/my-org/my-module` | Renames the module: `go.mod`, then every `*.go` file, then `make tools format`. See [Quick start](/docs/). |
+| `run refresh` | Fetches every remote, rebases the branch onto its upstream when they differ, installs the dependencies of the site and runs `make deps tools`. |
+| `run docs` | Installs the dependencies of the site, builds it and serves the build: the same as `run docs install -- build -- start`. |
+| `run docs dev` | Starts the development server of the site. |
+| `run docs npm ci` | Runs any command inside `docs/`, here `npm ci`. |
+| `run tools go mod tidy` | Runs any command inside `tools/`, here `go mod tidy`. |
+| `run which goimports golangci-lint govulncheck mockgen` | Runs any other command with the pinned tools first on `PATH`, here `which`. |
+
+`docs` and `tools` take several commands in one call, separated by `--`:
+
+```sh
+run tools golangci-lint --version -- mockgen --version
+```
+
+Put `--trace` before the task to print each command as bash runs it:
+
+```sh
+run --trace refresh
+```
+
+## Pinned tools
+
+`tools/go.mod` is a module of its own. Its `tool` directive pins the tools, and `make tools` installs exactly these versions into `bin/<os>/<arch>/`, for example `bin/darwin/arm64/`.
+
+| Tool | Version | Used by |
+| --- | --- | --- |
+| golangci-lint | v2.16.0 | `make lint` |
+| goimports | golang.org/x/tools v0.54.0 | `make format` |
+| govulncheck | golang.org/x/vuln v1.11.0 | `make fast-check` |
+| mockgen | go.uber.org/mock v0.6.0 | your `go:generate` directives |
+
+The Makefile puts that directory first on `PATH` for its own recipes, so `make lint` runs the pinned linter and not the one of your system. To get the same in your shell, activate it:
+
+```sh
+make tools
+source bin/activate
+which goimports
+```
+
+`which` now answers with a path inside the repository, for example:
+
+```text
+/home/me/my-module/bin/linux/x86_64/goimports
+```
+
+`bin/activate` sets `GOBIN` to the tools directory, prepends it to `PATH`, sets `GO111MODULE`, `GOFLAGS`, `GOPRIVATE` and `GOPROXY`, and marks the prompt with `(activated)`. `deactivate` restores the shell.
+
+## Another Go version in Docker
+
+The Makefile renders one target per entry of `GO_VERSIONS`. It starts a shell in the official `golang` image with the repository mounted at `/src`. The targets exist only when `docker` is on `PATH`.
+
+```sh
+make go-1.26
+```
+
+Inside the container, check the version and run the tests:
+
+```sh
+make go-env 2>/dev/null | grep GOVERSION
+make test
+```
+
+```text
+GOVERSION:   1.26.12
+```
+
+The patch version is the one of the image. `make go-1.27` does the same on the newer Go.
+
+<Cards>
+  <Card title="The example module" href="/docs/module/">The code these targets lint, test and format.</Card>
+  <Card title="CI" href="/docs/ci/">The same targets, run by GitHub Actions.</Card>
+</Cards>

@@ -1,0 +1,136 @@
+---
+title: Releasing
+description: A release is a note plus a signed tag. Write the note, check it, tag the commit, and see what the workflows publish, where, and how to run them again.
+---
+
+A release is a signed annotated tag `vX.Y.Z` on `main` with its note in `docs/content/changelog/vX.Y.Z.md`, pushed to `origin`. The tag starts the release workflow; the note becomes the GitHub release.
+
+## Cut a release
+
+<Steps>
+
+### Write the note
+
+Create the note of the version you are about to tag:
+
+```text filename="docs/content/changelog/v0.1.0.md"
+---
+title: v0.1.0 — The first release.
+description: "One line, at most 400 characters, that says what the release brings."
+---
+
+# v0.1.0 — The first release.
+
+What changed, written for the user of the module.
+```
+
+- The first heading is `# vX.Y.Z — Slogan.` The slogan is at most 48 characters. The heading becomes the title of the GitHub release.
+- The text after the heading becomes the body of the GitHub release.
+- The front matter is optional: a `title` equal to the heading, and a one-line `description` of at most 400 characters.
+- The picture of the project, `docs/public/thumb.png`, is checked together with the note: a PNG of 2400×1260 or 1200×630, at most 2 MiB.
+
+The folder comes with the notes of the template itself: `v1.0.0.md`, `v1.0.1.md` and `v1.1.0.md`. Delete them in the same commit: they describe the template, and the job `Hubs` of CI checks the newest note of the folder.
+
+### Check it
+
+The release workflow checks the note after the tag is pushed, and a note it refuses leaves a tag without a release. Check before the tag.
+
+In a repository connected to the hubs, run the checks of both hub actions with the tag you are about to create:
+
+```sh
+npx --yes github:octomation/changelog-action#b8f84e5eb6426046b8c981df3b0ed41fc1a4f7e2 preview --tag v0.1.0 --catalog-repository octolab/changelog --notes-url 'https://go-module.octolab.org/changelog/{tag}/'
+npx --yes github:octomation/vanity-action#45cf5bd1e76b59b7d067b9b1f4ff9b735d84bb0d check --tag v0.1.0 --packages all
+```
+
+The first is changelog-action v0.4.1, the second vanity-action v0.3.0, both pinned to the commit of the release. Replace the address after `--notes-url` with the one of your site. Fix what they refuse and read their warnings. The job `Hubs` of `Continuous integration` runs both checks on every pull request and push to `main`.
+
+These commands check against the showcases of OctoLab. In a repository that does not publish there, go through the rules of the previous step by hand.
+
+### Get the note to main
+
+Commit the note and merge it. The change touches `docs/content/changelog/`, so `Continuous integration` runs, and `Documentation delivery` puts the note on the site under `/changelog/v0.1.0/`.
+
+### Tag the commit and push the tag
+
+```sh
+git switch main
+git pull
+git tag -s v0.1.0 -m "v0.1.0 — The first release."
+git push origin v0.1.0
+```
+
+`git tag -s` creates an annotated tag and signs it. Sign with a key GitHub verifies: the hubs refuse a lightweight or unverified tag.
+
+### Watch the run
+
+The push of the tag starts `Continuous delivery`. When its job `Release` is green, the GitHub release is on the Releases page of the repository.
+
+</Steps>
+
+Only stable tags release: the workflow starts on tags of the form `vX.Y.Z`, and a prerelease tag runs nothing.
+
+## What the tag publishes
+
+This is the whole chain, as it runs in octomation/go-module. A repository made from the template runs the first row only, until it is connected to the hubs: see the next section.
+
+| Order | Job | What it does | Where it lands |
+| --- | --- | --- | --- |
+| 1 | `release` of `cd.yml` | Checks the note and the picture with `octomation/changelog-action`, then runs `gh release create` with the heading as the title and the rest of the note as the body. A release that exists is kept. | The GitHub release of the repository. |
+| 2 | `tag` and `links` of `cd.hub.yml` | Resolve the tag and collect the facts of every channel, so that each channel can link to the others. | The run only. |
+| 3 | `changelog` of `cd.hub.yml` | Writes one announcement of the tag in each changelog of its matrix, one job per changelog. | `octolab/changelog` and `octopot/kamil.samigullin.info`. |
+| 4 | `vanity` of `cd.hub.yml` | Publishes the entry of the module and its card, with a page per version. | `octolab/vanity`, the showcase behind go.octolab.org. |
+
+The jobs of `cd.hub.yml` are the workflow `Hubs`. The job `hub` of `cd.yml` calls it once `release` has succeeded, and in the run of the release its jobs are shown with a prefix, for example `hub / Changelog (octolab/changelog)`.
+
+Two more things follow from the tag without any workflow:
+
+- The tag is the version of the Go module. Users fetch it with `go get` and the module path, as in `go get go.octolab.org/template/module@v1.1.0`. From v2 on, the module path ends in `/vN`.
+- The note is a page of the site as soon as `Documentation delivery` has deployed the commit that holds it.
+
+## In a repository made from the template
+
+The job `release` runs as it is: a note and a tag give you a GitHub release. The job `hub`, and the job `hub-check` of `ci.yml`, run only when `github.repository` is `octomation/go-module`, so your repository publishes nothing to the hubs until you connect it.
+
+Before the first tag, set `notes-url` in the step `Check the release note` of `cd.yml` to the address of a note on your site, and keep it the same in `ci.yml` and `cd.hub.yml`. It still names the site of the template.
+
+To publish to the hubs of OctoLab as the template does:
+
+- Connect the names of your project with the hub skills of the Hugs plugin, then drop the condition on `github.repository` from `hub` and `hub-check`.
+- Edit the rows of the matrix of the job `changelog` in `cd.hub.yml` by hand, or delete the job together with the regions `hub:link:changelog` and `hub:check:changelog`.
+- Make the secrets `OCTOLAB_RELEASER_CLIENT_ID` and `OCTOLAB_RELEASER_KEY` available to the repository. Without them the jobs `changelog` and `vanity` fail at minting their tokens.
+- Ask the owners of the hubs to admit the repository. The first refused publication prints the command for them.
+- Keep the module path under the host of the showcase. The vanity showcase skips a module outside it with a warning.
+
+The hubs build the card of the project from the repository itself: its description, website and topics, the heading and the first paragraph of the README, `docs/public/thumb.png` and `docs/public/icon.svg`. `AGENTS.md` gives the rules for each.
+
+## Run it again
+
+Rerun the failed jobs of the release run:
+
+```sh
+gh run rerun <run-id> --failed
+```
+
+Rerun one job. Take its `databaseId` from the list of jobs:
+
+```sh
+gh run view <run-id> --json jobs
+gh run rerun --job <job-id>
+```
+
+Run the workflow `Hubs` by hand for a released tag. An empty tag means the latest stable release:
+
+```sh
+gh workflow run cd.hub.yml -f tag=v0.1.0
+```
+
+Use it to bring a card up to date without a new release, or to announce a released tag that has no announcement yet.
+
+Every repeat is safe. A GitHub release that exists is kept, and an announcement is written once: a rerun leaves it as it is. The scheduled cleanup of workflow runs keeps the last seven days, so the run of a fresh release stays there to be run again.
+
+<Callout type="agent">Prepare the note and the message of the tag, and run the checks. Create and push the tag only when the person asks for it: the tag is signed with their key, and pushing it publishes.</Callout>
+
+<Cards>
+  <Card title="Upkeep" href="/docs/upkeep/">Dependabot, the cleanups and the doctor.</Card>
+  <Card title="For agents" href="/docs/agents/">How a coding agent works in the repository.</Card>
+</Cards>

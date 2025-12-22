@@ -1,0 +1,114 @@
+---
+title: For agents
+description: How a coding agent works in a repository made from the template. What AGENTS.md holds, the blocks inside it, and the order of the first steps.
+---
+
+`AGENTS.md` in the repository root is the file a coding agent reads first. It says what the repository is, how a release is made, and carries three blocks about the showcases the project publishes to.
+
+## What AGENTS.md says
+
+- The repository is a template of a Go module. A project is created from it on GitHub and is then filled with its own code and integrations.
+- The examples are a scaffold: the code, the commands, the sections of the README and of the documentation show what such a project can do. They are not defects to remove. The project replaces them with its own.
+- A release is a signed annotated tag `vX.Y.Z` on `main` with its note in `docs/content/changelog/vX.Y.Z.md`, pushed to `origin`.
+- Open checks that outlive a working session, and decisions that are waiting, are kept in `.github/self-control.md`.
+
+## The blocks
+
+A block sits between two HTML comments, for example `<!-- hub:vanity v1 -->` and `<!-- /hub:vanity -->`.
+
+| Block | Heading | What it tells |
+| --- | --- | --- |
+| `hub:presentation` | How the hubs present this project | What the showcases read from the repository: the description, the website, the topics, the heading and the first paragraph of the README, `docs/public/thumb.png` and `docs/public/icon.svg`. What to do for every release. |
+| `hub:vanity` | Go module showcase | How the module reaches the vanity showcase: the module path, the form of the tags, the inputs `name` and `packages`, and the `check` command to run before a tag. |
+| `hub:changelog` | Changelog | How a release is announced: the form of the release note, the `preview` command to run before a tag, and how to run a failed announcement again. |
+
+The blocks are kept by the hub skills: write your own instructions outside them. The workflows `ci.yml`, `cd.yml` and `cd.hub.yml` have regions marked the same way, with `# hub:` comments. Edit outside those regions; inside them, change only the inputs `AGENTS.md` names.
+
+The hubs are the showcases of OctoLab. A repository made from the template publishes nothing to them until it is connected and admitted, so the blocks describe what the project can be wired to, not what already works. [Releasing](/docs/release/) has the details.
+
+## The first steps, in order
+
+<Steps>
+
+### Read the instructions
+
+Read `AGENTS.md`, then `.github/self-control.md`, then `.github/workflows/README.md`. The last one describes every workflow and what GitHub must have set up for it.
+
+### Rename the module
+
+```sh
+./Taskfile init github.com/my-org/my-module
+```
+
+On Linux, `init` stops at its `find` call. Run its three commands by hand:
+
+```sh
+go mod edit -module github.com/my-org/my-module
+find . -type f -name '*.go' -exec sed -i 's|go.octolab.org/template/module|github.com/my-org/my-module|g' {} +
+make tools format
+```
+
+Prove it: `go list -m` prints the new path.
+
+### Set up the working copy
+
+```sh
+make setup
+```
+
+It installs the git hooks. From now on a commit runs `make go-check` and a push runs `make check`.
+
+### Replace the example
+
+Follow [The example module](/docs/module/): rename the package, write the code and its tests, decide on the integration test, then tidy the dependencies with `make go-deps-tidy`.
+
+### Check, commit, check the state
+
+```sh
+make check
+```
+
+Commit, then run the check that needs a clean tree:
+
+```sh
+make fast-check
+```
+
+It fails if `go mod tidy` or `go generate` changes a file. Commit what it changed and run it again.
+
+### Rewrite what still names the template
+
+[What's in the box](/docs/tour/) lists the places. Start with the first line of `AGENTS.md`, the README and `.github/settings.json`, and delete the release notes of the template from `docs/content/changelog/`.
+
+### Push and read CI
+
+After the push, read the result of `Continuous integration` and `Tools validation`. [CI](/docs/ci/) maps every failed step to the command that reproduces it locally.
+
+### Hand over what needs a person
+
+Name these in your report instead of working around them:
+
+- Settings → Pages of the repository: the source and the custom domain.
+- The secrets, and the admission of the repository to the hubs.
+- The release tag: it is signed with the key of the person.
+
+</Steps>
+
+## Rules that save a session
+
+<Callout type="agent">Do not start the cleanup workflows to see what they do: they delete caches and workflow runs, and close issues and pull requests. Do not run `make clean` or `make drop`: the first empties the Go module cache of the machine, the second also deletes every untracked file.</Callout>
+
+- Run every command from the repository root. The Taskfile finds the root through git and needs bash 4 or newer.
+- `make help` lists the targets. Two of them, `update` and `docs`, are reserved and do nothing yet.
+- The folders `.agents`, `.claude` and `.codex`, and the file `.mcp.json`, are ignored by git: the settings of your own session stay out of the commits.
+- The tests of a package must finish within one second. Raise the timeout with `make test TIMEOUT=5s` instead of removing the limit.
+- Go versions appear in the `Makefile`, both `go.mod` files, the workflows and the documentation. After any change to them, run `make tool-pins-check`.
+
+## Planned
+
+Agent skills that start a project from the template and set up its integrations are planned for the next releases. Until then, this page and `AGENTS.md` are the procedure.
+
+<Cards>
+  <Card title="Quick start" href="/docs/">The same path, written for a person.</Card>
+  <Card title="What's in the box" href="/docs/tour/">Every file, and what to do with it.</Card>
+</Cards>

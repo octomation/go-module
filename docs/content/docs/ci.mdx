@@ -1,0 +1,111 @@
+---
+title: CI
+description: What runs on a pull request and on a push to main, on which Go versions, what each job proves, and how to read a failure.
+---
+
+Three workflows react to a pull request against `main` and to a push to `main`. Each starts only when the change touches its paths, so a change to a page of the documentation does not run the Go tests. A fourth workflow, `Pull request caches cleanup`, runs when a pull request is closed: see [Upkeep](/docs/upkeep/).
+
+| Workflow | File | Starts when the change touches | Jobs |
+| --- | --- | --- | --- |
+| `Continuous integration` | `ci.yml` | Go files, `go.mod`, `go.sum`, `Makefile`, `Taskfile`, `.golangci.yml`, `README.md`, `AGENTS.md`, the release notes, `docs/public/`, `ci.yml` and the `cd*.yml` workflows | `Linting`, `Testing`, `Hubs`, `Notifying` |
+| `Tools validation` | `tools.yml` | The Go files, `go.mod` and `go.sum` of `tools/`, the root `go.mod`, `Makefile`, `README.md`, `docs/content/`, the workflows, the local actions, `.github/scripts/` | `Checking`, `Notifying` |
+| `Documentation delivery` | `cd.docs.yml` | `docs/`, `Taskfile`, `bin/lib/`, the local actions, `cd.docs.yml` | `Building`, `Deploying`, `Notifying` |
+
+All three also run on the first day of every month at 07:00 UTC, and by hand:
+
+```sh
+gh workflow run ci.yml
+```
+
+Every job runs on `ubuntu-24.04`.
+
+## Go versions
+
+The template follows the two latest Go releases. `GO_VERSIONS` in the `Makefile` names them, 1.26 and 1.27, and the `go` line of `go.mod` is the older one, `go 1.26.0`.
+
+| Where | Go |
+| --- | --- |
+| `Testing` | A matrix of `1.26.x`, `1.27.x` and `1.x`, the latest release. One job each; a failure of one does not cancel the others. |
+| `Linting` | `1.27.x` |
+| `Checking` of `Tools validation` | `1.27.x` |
+| `Hubs` | The version of `go.mod`. |
+
+## What each job proves
+
+### Linting
+
+| Step | Command | Proves |
+| --- | --- | --- |
+| Set up environment | `make tools` | The tools module installs. |
+| Run linter | golangci-lint v2.16.0, the version of `tools/go.mod` | The code passes the linters of `.golangci.yml`. |
+| Run fast check the state | `make fast-check` | The code compiles, the modules pass `go mod verify`, `govulncheck` finds no known vulnerability, and `go mod tidy` and `go generate` leave the working tree clean. |
+| Check tool pins | `make tool-pins-check` | The Go and tool versions in the workflows, the `Makefile` and the documentation follow `go.mod` and `tools/go.mod`. |
+
+### Testing
+
+| Step | Command | Proves |
+| --- | --- | --- |
+| Set up environment | `make env deps` | The modules download. The log shows the Go version of the job as `GOVERSION`. |
+| Run fast check source code | `make go-check` | Every package and every test compiles. |
+| Run tests | `make test` | The tests pass with the race detector, on `1.26.x` and `1.x`. |
+| Run tests with coverage report | `make test-with-coverage` | The tests, with those behind the build tag `integration`, pass on `1.27.x`. |
+| Store code coverage report | | The profile `c.out` is kept as the artifact `code-coverage-report` of the run. It is uploaded to no service. |
+
+### Hubs
+
+The job `hub-check` checks the newest release note and the card of the module the way the showcases of OctoLab will read them. It runs only in octomation/go-module: a repository made from the template skips it until it is connected to the hubs. See [Releasing](/docs/release/).
+
+### Notifying
+
+It posts the result of the run to Slack through the secret `SLACK_WEBHOOK`. Without the secret the step is skipped. Pull requests get no notification.
+
+## The other two workflows on a pull request
+
+- `Tools validation` installs the tools, expects one binary per `tool` line of `tools/go.mod`, checks that `go mod tidy` in `tools/` and `make generate` change nothing, runs the tool pins check and the tests of the scripts, and scans the tools with `govulncheck`. A vulnerability in a tool fails this workflow only, never `Continuous integration`.
+- `Documentation delivery` builds the site with Node.js 24. On a pull request it only builds; on `main` it also deploys to GitHub Pages.
+
+## Read a failure
+
+<Steps>
+
+### Find the step
+
+Open the run in the Actions tab, then the red job. The name of the failed step tells which command to run.
+
+### Run the same command locally
+
+| Failed step | Run | Usual cause |
+| --- | --- | --- |
+| Run linter | `make lint` | A finding of golangci-lint. The message names the file, the line and the linter. |
+| Run fast check the state | `make fast-check` | `go.mod` or `go.sum` is not tidy, generated code is stale, or `govulncheck` reports a vulnerability in a dependency. |
+| Check tool pins | `make tool-pins-check` | A version drifted. Each line reads `tool-pins: <file>:<line>: <problem>`. |
+| Run fast check source code | `make go-check` | A compile error in a package or a test. |
+| Run tests | `make test` | A failed test, a data race, or a package whose tests take longer than the timeout of 1s. |
+| Run tests with coverage report | `make test-with-coverage` | The same, or an integration test: it needs the network, and the timeout is 5s. |
+
+`make fast-check` ends with a check of the git state, so run it on a clean working tree.
+
+### Match the Go version
+
+If the job failed on one Go version only, run the tests on that version in Docker:
+
+```sh
+make go-1.26
+```
+
+[Daily workflow](/docs/workflow/) shows what to run inside the container.
+
+### Run the failed jobs again
+
+When the cause is outside the code, such as a network error, run the failed jobs again:
+
+```sh
+gh run rerun <run-id> --failed
+```
+
+</Steps>
+
+<Cards>
+  <Card title="Releasing" href="/docs/release/">A note plus a signed tag, and what the workflows publish.</Card>
+  <Card title="Upkeep" href="/docs/upkeep/">The scheduled workflows that keep the repository in order.</Card>
+</Cards>
