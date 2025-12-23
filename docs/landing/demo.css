@@ -99,6 +99,33 @@
   white-space: nowrap;
 }
 
+/* a step of the chain after the first: no prompt of its own */
+.yours-term li[data-continued]::before {
+  visibility: hidden;
+}
+
+.yours-term .yours-wrong {
+  color: var(--ink-3);
+  white-space: normal;
+}
+
+.yours-note {
+  padding: 0 22px 18px;
+  font-size: 0.72rem;
+  line-height: 1.5;
+  color: var(--ink-4);
+}
+
+.yours-note a {
+  color: var(--ink-2);
+  text-decoration: underline;
+}
+
+.yours-bar button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
 .yours-diff {
   display: grid;
   gap: 4px;

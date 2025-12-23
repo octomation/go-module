@@ -9,22 +9,45 @@ You need Git, Make, bash 4 or newer and Go 1.26 or newer. Three more tools are o
 
 ### Create the repository
 
-<Tabs items={['Button', 'GitHub CLI']}>
+<Tabs items={['Button', 'GitHub CLI', 'A release']}>
   <Tab>
 
-    Open [github.com/octomation/go-module/generate](https://github.com/octomation/go-module/generate), the page behind **Use this template**, choose the owner and the name, and create the repository.
+    Open [github.com/octomation/go-module/generate](https://github.com/octomation/go-module/generate), the page behind **Use this template**, and pick the owner, the name and the visibility.
 
   </Tab>
   <Tab>
 
     ```sh
-    gh repo create my-org/my-module --public --template octomation/go-module
+    gh repo create my-org/my-module --template octomation/go-module --private --clone
     ```
 
-    Add `--clone` to clone the repository in the same command.
+  </Tab>
+  <Tab>
+
+    <Pinned>
+
+    ```sh
+    git clone --depth 1 --branch vX.Y.Z https://github.com/octomation/go-module.git my-module &&
+      cd ./my-module &&
+      rm -rf .git &&
+      git init -b main &&
+      git add . &&
+      git commit -m 'Start from go-module vX.Y.Z' &&
+      gh repo create my-org/my-module --private --source . --push
+    ```
+
+    </Pinned>
+
+    The commands take the files of the tag <Release />, start a new history and push it to a new repository. They stop at the first one that fails, so a failed clone deletes nothing.
 
   </Tab>
 </Tabs>
+
+Each way creates a repository on GitHub under the owner you name. The command `gh repo create` creates `my-org/my-module`, and `--clone` clones it into `my-module`. `--private` lets in only the people the owner gives access. Under its `github.com` path, the example integration test passes only in a public repository, see [Push](#push): pass `--public` instead to keep it, serve the path from a vanity host, or replace the example first.
+
+The button and `--template` copy `main`, the default branch of the template, not a release. To start from the latest release, <Release />, use the tab **A release**: it clones the tag and starts a new history. `gonew` is no way to do it: it copies the module as Go downloads it, and that copy leaves out `tools/`, the nested module of the pinned tools with its own `go.mod`.
+
+<Callout type="agent">Ask the person for the owner, the name and the visibility before you run `gh repo create`: it creates a repository on GitHub. Do not choose `--public` for them.</Callout>
 
 The new repository holds the files of the template: the example module, the Makefile, the Taskfile, the workflows and the documentation site.
 
@@ -35,11 +58,28 @@ git clone https://github.com/my-org/my-module.git
 cd my-module
 ```
 
+After `gh repo create --clone` the working copy is already in `my-module`: only enter it. After the commands of **A release** you are in it already.
+
 ### Rename the module
 
-```sh
-./Taskfile init github.com/my-org/my-module
-```
+<Tabs items={['macOS', 'Linux']}>
+  <Tab>
+
+    ```sh
+    ./Taskfile init github.com/my-org/my-module
+    ```
+
+  </Tab>
+  <Tab>
+
+    ```sh
+    go mod edit -module github.com/my-org/my-module
+    find . -type f -name '*.go' -exec sed -i 's|go.octolab.org/template/module|github.com/my-org/my-module|g' {} +
+    make tools format
+    ```
+
+  </Tab>
+</Tabs>
 
 `init` takes one argument, the new module path, and runs from the repository root. It does four things in this order:
 
@@ -48,15 +88,11 @@ cd my-module
 3. replaces the old path with the new one in every `*.go` file, so the imports of the tests and the name inside `module.go` follow;
 4. runs `make tools format`, which installs the pinned tools into `bin/` and formats the code with `goimports`.
 
+The Linux tab runs the last three steps by hand: `init` selects the files with `find . -type file`, which BSD `find` accepts and GNU `find` rejects.
+
 The Taskfile needs bash 4 or newer and stops with `bash version 4 or higher is required` on an older one. The `/bin/bash` of macOS is 3.2, so a newer bash must come first on `PATH` there.
 
-<Callout type="warning">`init` passes `-type file` to `find`. The BSD `find` of macOS accepts it, GNU `find` does not: on Linux `init` stops after the second step, with `go.mod` renamed and the Go files untouched. Run the commands below instead.</Callout>
-
-```sh
-go mod edit -module github.com/my-org/my-module
-find . -type f -name '*.go' -exec sed -i 's|go.octolab.org/template/module|github.com/my-org/my-module|g' {} +
-make tools format
-```
+<Callout type="warning">On Linux `init` stops after `go.mod`, with the Go files untouched: use the Linux tab.</Callout>
 
 The package is still named `module`, and the README, `AGENTS.md`, the release notes and a few addresses in `.github/` still name the template. [What's in the box](/docs/tour/) lists them.
 

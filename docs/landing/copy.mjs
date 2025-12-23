@@ -105,7 +105,8 @@ export const copy = {
   },
 
   // where a release goes after the tag: the channels of Hugs this template itself
-  // ships through, with the commands their pages give
+  // ships through, with the commands their pages give; vX.Y.Z in a command is the
+  // latest stable release
   reach: {
     eyebrow: 'Distribution',
     title: 'You build.\nHugs distributes.',
@@ -116,7 +117,7 @@ export const copy = {
     how: 'How to connect yours',
     note: 'These are the live pages of this template. In a repository made from it the workflow cd.hub.yml stays off until you connect it, and Hugs is not open to other makers yet: the owners of its hubs admit a repository.',
     channels: [
-      { type: 'go', hue: 222, name: 'Go modules', what: 'The import path and its page', host: 'go.octolab.org', href: 'https://go.octolab.org/template/module/', command: 'go get go.octolab.org/template/module@latest' },
+      { type: 'go', hue: 222, name: 'Go modules', what: 'The import path and its page', host: 'go.octolab.org', href: 'https://go.octolab.org/template/module/', command: 'go get go.octolab.org/template/module@vX.Y.Z' },
       { type: 'changelog', hue: 25, name: 'Changelog', what: 'An announcement of every release', host: 'changelog.octolab.org', href: 'https://changelog.octolab.org/catalog/go-module/' },
     ],
   },
@@ -140,9 +141,10 @@ export const copy = {
       { name: 'Checks that answer back', text: 'Every push is linted, scanned and tested, so an agent learns at once what it broke.' },
       { name: 'Agent skills', soon: true, text: 'Skills that create a project from the template and connect it for you.' },
     ],
-    prompt: 'Create a repository from the template octomation/go-module and name the module github.com/acme/money. Read AGENTS.md first. Add a Currency type with tests, run make test lint, and open a pull request.',
+    prompt: 'Create the private repository acme/money from the template octomation/go-module and name the module github.com/acme/money. Read AGENTS.md first. Add a Currency type with tests, run make test lint, and open a pull request.',
     trace: [
-      'gh repo create acme/money --template octomation/go-module',
+      'gh repo create acme/money --template octomation/go-module --private --clone',
+      'cd money',
       './Taskfile init github.com/acme/money',
       'make test lint',
       'pull request opened, CI is running',
