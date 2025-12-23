@@ -71,7 +71,7 @@ Only stable tags release: the workflow starts on tags of the form `vX.Y.Z`, and 
 
 ## What the tag publishes
 
-This is the whole chain, as it runs in octomation/go-module. A repository made from the template runs the first row only, until it is connected to the hubs: see the next section.
+This is the whole chain, as it runs in octomation/go-module. A repository made from the template runs the first and the last row only, until it is connected to the hubs: see the next section.
 
 | Order | Job | What it does | Where it lands |
 | --- | --- | --- | --- |
@@ -79,17 +79,18 @@ This is the whole chain, as it runs in octomation/go-module. A repository made f
 | 2 | `tag` and `links` of `cd.hub.yml` | Resolve the tag and collect the facts of every channel, so that each channel can link to the others. | The run only. |
 | 3 | `changelog` of `cd.hub.yml` | Writes one announcement of the tag in each changelog of its matrix, one job per changelog. | `octolab/changelog` and `octopot/kamil.samigullin.info`. |
 | 4 | `vanity` of `cd.hub.yml` | Publishes the entry of the module and its card, with a page per version. | `octolab/vanity`, the showcase behind go.octolab.org. |
+| 5 | `site` of `cd.yml` | Runs `Documentation delivery` on `main` once `release` has succeeded. | The site: the new release in its commands, its feed and its sitemap. |
 
 The jobs of `cd.hub.yml` are the workflow `Hubs`. The job `hub` of `cd.yml` calls it once `release` has succeeded, and in the run of the release its jobs are shown with a prefix, for example `hub / Changelog (octolab/changelog)`.
 
 Two more things follow from the tag without any workflow:
 
 - The tag is the version of the Go module. Users fetch it with `go get` and the module path, as in <Pinned>`go get go.octolab.org/template/module@vX.Y.Z`</Pinned>. From v2 on, the module path ends in `/vN`.
-- The note is a page of the site as soon as `Documentation delivery` has deployed the commit that holds it.
+- The note is a page of the site as soon as `Documentation delivery` has deployed the commit that holds it. It is the latest release there once the job `site` has built the site again after the tag.
 
 ## In a repository made from the template
 
-The job `release` runs as it is: a note and a tag give you a GitHub release. The job `hub`, and the job `hub-check` of `ci.yml`, run only when `github.repository` is `octomation/go-module`, so your repository publishes nothing to the hubs until you connect it.
+The jobs `release` and `site` run as they are: a note and a tag give you a GitHub release, and the site names it. The job `hub`, and the job `hub-check` of `ci.yml`, run only when `github.repository` is `octomation/go-module`, so your repository publishes nothing to the hubs until you connect it.
 
 Before the first tag, set `notes-url` in the step `Check the release note` of `cd.yml` to the address of a note on your site, and keep it the same in `ci.yml` and `cd.hub.yml`. It still names the site of the template.
 

@@ -110,6 +110,7 @@ Every workflow starts with `contents: read` and nothing else. A job that publish
 | Job | Asks for |
 | --- | --- |
 | `release` of `cd.yml` | `contents: write`, to create the GitHub release. |
+| `site` of `cd.yml` | `actions: write`, to run `Documentation delivery` after a release. |
 | `build` of `cd.docs.yml` | `pages: read`, to learn the address of the site. |
 | `deploy` of `cd.docs.yml` | `pages: write` and `id-token: write`, to deploy to GitHub Pages. |
 | `delete` of `cleanup.caches.yml` and of `cleanup.runs.yml` | `actions: write`. |

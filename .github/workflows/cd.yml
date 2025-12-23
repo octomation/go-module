@@ -51,3 +51,21 @@ jobs:
     with:
       tag: ${{ github.ref_name }}
     secrets: inherit
+
+  # the site names a release once its tag is in the build: build it again
+  # from main, the only branch its environment deploys from; a run started
+  # with the token of the workflow by workflow_dispatch does run
+  site:
+    name: Site
+    needs: [ release ]
+    if: ${{ !cancelled() && needs.release.result == 'success' && startsWith(github.ref, 'refs/tags/v') && !contains(github.ref_name, '-') }}
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: write
+    steps:
+      - name: Build the site again
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: gh workflow run cd.docs.yml --ref main -f reason="the release ${TAG}"
