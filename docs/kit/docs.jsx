@@ -5,6 +5,9 @@ import Link from 'next/link'
 import { ViewTransition } from 'react'
 import { Progress, SideNav, Toc } from './mdx.client.jsx'
 import { Kinetic, Reveal } from './motion.jsx'
+import { historical } from './agents/words.mjs'
+import { Callout } from './mdx.jsx'
+import { newest } from './releases.mjs'
 
 const pad = value => String(value).padStart(2, '0')
 
@@ -80,7 +83,7 @@ export function Doc({ site, groups, here, metadata, toc, children }) {
           <p className="doc-meta">
             <span>{minutes} min read</span>
             {metadata.filePath && (
-              <a href={`${site.github}/blob/main/docs/${metadata.filePath}`} target="_blank" rel="noreferrer">
+              <a href={`${site.github}/blob/HEAD/docs/${metadata.filePath}`} target="_blank" rel="noreferrer">
                 Source of this page <span className="arrow">↗</span>
               </a>
             )}
@@ -102,15 +105,19 @@ export function releaseNav(releases) {
       title: 'Releases',
       items: [
         { title: 'All releases', href: '/changelog/' },
-        ...releases.map((release, i) => ({ title: release.version, href: `/changelog/${release.version}/`, badge: i === 0 ? 'latest' : undefined })),
+        ...releases.map(release => ({ title: release.version, href: `/changelog/${release.version}/`, badge: release.version === newest(releases) ? 'latest' : undefined })),
       ],
     },
   ]
 }
 
-// The note of one release. Its own first heading is the head of the page.
-export function Note({ site, release, releases, toc, children }) {
+// The note of one release. Its own first heading is the head of the page. The
+// note is a record of its day: a notice above it leads to how a project starts
+// now. The links to GitHub are given only for tags the build has.
+export function Note({ site, release, releases, start, toc, children }) {
   const at = releases.findIndex(item => item.version === release.version)
+  const older = releases[at + 1]
+  const notice = historical(release.version, start)
   const link = item => item && { href: `/changelog/${item.version}/`, title: `${item.version} — ${item.slogan}` }
   const date = day(release.date)
   return (
@@ -119,25 +126,38 @@ export function Note({ site, release, releases, toc, children }) {
         <header className="doc-head note-head">
           <p className="eyebrow">
             Release
-            {date && <span>{date}</span>}
-            {at === 0 && <b>latest</b>}
+            {date && (
+              <span>
+                <time dateTime={release.date}>{date}</time>
+              </span>
+            )}
+            {release.version === newest(releases) && <b>latest</b>}
           </p>
           <h1>
-            <span className="note-version">{release.version}</span>
+            <span className="note-version">{release.version}</span>{' '}
             <span className="title">{release.slogan}</span>
           </h1>
-          <p className="doc-meta">
-            <a href={`${site.github}/releases/tag/${release.version}`} target="_blank" rel="noreferrer">
-              GitHub release <span className="arrow">↗</span>
-            </a>
-            {releases[at + 1] && (
-              <a href={`${site.github}/compare/${releases[at + 1].version}...${release.version}`} target="_blank" rel="noreferrer">
-                Changes since {releases[at + 1].version} <span className="arrow">↗</span>
+          {release.date && (
+            <p className="doc-meta">
+              <a href={`${site.github}/releases/tag/${release.version}`} target="_blank" rel="noreferrer">
+                GitHub release <span className="arrow">↗</span>
               </a>
-            )}
-          </p>
+              {older?.date && (
+                <a href={`${site.github}/compare/${older.version}...${release.version}`} target="_blank" rel="noreferrer">
+                  Changes since {older.version} <span className="arrow">↗</span>
+                </a>
+              )}
+            </p>
+          )}
         </header>
-        <div className="prose">{children}</div>
+        <div className="prose">
+          <Callout type="info">
+            {notice.before}
+            {start && <Link href={start.href}>{notice.title}</Link>}
+            {notice.after}
+          </Callout>
+          {children}
+        </div>
         <Pager prev={link(releases[at + 1])} next={link(releases[at - 1])} back="Older" forth="Newer" />
       </article>
       <aside className="doc-toc">
@@ -167,14 +187,14 @@ export function Releases({ site, releases }) {
       </header>
       <ol className="releases-list" reversed>
         {releases.map((release, i) => (
-          <Reveal as="li" key={release.version} className="release" i={i} data-latest={i === 0 ? '' : undefined}>
+          <Reveal as="li" key={release.version} className="release" i={i} data-latest={release.version === newest(releases) ? '' : undefined}>
             <div className="release-mark" aria-hidden="true">
               <i />
             </div>
             <Link href={`/changelog/${release.version}/`} className="release-card glow">
               <p className="release-meta">
                 <span className="release-version">{release.version}</span>
-                {i === 0 && <span className="chip chip-accent">latest</span>}
+                {release.version === newest(releases) && <span className="chip chip-accent">latest</span>}
                 {day(release.date) && <time dateTime={release.date}>{day(release.date)}</time>}
               </p>
               <h2 className="heading">{release.slogan}</h2>

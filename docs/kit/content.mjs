@@ -54,12 +54,19 @@ export async function paletteIndex() {
 }
 
 // The canonical address and the cards of a page. The picture is the one the hubs
-// show too: public/thumb.png, 1200×630.
+// show too: public/thumb.png, 1200×630. The alternates name the twins of the page
+// for an agent (kit/agents/), and the home page and the releases name the feed.
 export function social({ path = '', title, description }) {
   const url = `${siteUrl}${path}`
   const images = [{ url: `${siteUrl}thumb.png`, width: 1200, height: 630, alt: site.name }]
+  const feed = path === '' || path === 'changelog/'
+  const types = {
+    'text/markdown': `${url}index.md`,
+    'application/json': `${url}index.json`,
+    ...(feed && { 'application/atom+xml': [{ url: `${siteUrl}changelog/feed.xml`, title: `Releases of ${site.name}` }] }),
+  }
   return {
-    alternates: { canonical: url },
+    alternates: { canonical: url, types },
     openGraph: { title, description, url, siteName: site.name, type: 'website', images },
     twitter: { card: 'summary_large_image', title, description, images },
   }

@@ -27,6 +27,7 @@ export default async function RootLayout({ children }) {
     <html lang="en" dir="ltr" data-site={site.kind} style={{ '--accent': site.accent, '--hue': site.hue, '--art': `url(${base}/art/${site.kind}.webp)` }} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: boot }} />
+        <link rel="describedby" type="text/plain" href={`${siteUrl}llms.txt`} />
       </head>
       <body>
         <Chrome site={site} index={await paletteIndex()}>

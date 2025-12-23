@@ -7,6 +7,7 @@ import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import { Mark, useHandoff } from './chrome.jsx'
 import { family, sibling } from './family.mjs'
+import { pin } from './commands/text.mjs'
 import { clock, Command, Kinetic, Reveal, useClock, useSeen } from './motion.jsx'
 import { Anchor, Scene, Stage, useStage } from './stage.jsx'
 
@@ -29,9 +30,17 @@ function Hero({ site, copy, latest }) {
             </Link>
           </Reveal>
         )}
-        <Kinetic as="h1" className="display">
-          {hero.title}
-        </Kinetic>
+        {/* the heading names the product above its slogan */}
+        <h1 className="hero-title">
+          <Reveal as="span" className="eyebrow" i={1} now>
+            {site.name}
+          </Reveal>
+          {/* the text of the heading reads as the title of the page: name — slogan */}
+          <span className="sr-only"> — </span>
+          <Kinetic as="span" className="display">
+            {hero.title}
+          </Kinetic>
+        </h1>
         <Reveal as="p" className="lead haze" i={3} now>
           {hero.lead}
         </Reveal>
@@ -55,8 +64,13 @@ function Hero({ site, copy, latest }) {
         </Reveal>
         <Reveal className="hero-or" i={5} now>
           <span>or</span>
-          <Command>{site.create}</Command>
+          <Command label="Copy the command that creates the repository">{site.create}</Command>
         </Reveal>
+        {site.createNote && (
+          <Reveal as="p" className="hero-note" i={5} now>
+            {site.createNote}
+          </Reveal>
+        )}
       </div>
       <Anchor name={hero.tag.anchor} className="tag">
         <span>{hero.tag.text}</span>
@@ -303,6 +317,8 @@ function Reach({ site, copy, latest }) {
   const held = useRef(false)
   const here = useRef(false)
   const count = reach.channels.length
+  // the name of a channel on its copy button; two channels of one name differ by type
+  const named = item => (reach.channels.filter(other => other.name === item.name).length > 1 ? `${item.name} (${item.type})` : item.name)
 
   // the channels take turns while nobody points at one of them
   useEffect(() => {
@@ -359,7 +375,7 @@ function Reach({ site, copy, latest }) {
               </a>
               <span className="hub-what">
                 {site.slug}
-                {latest ? ` ${latest.version}` : ''} · {count} channels
+                {latest?.stable ? ` ${latest.stable}` : ''} · {count} channels
               </span>
               <span className="hub-state">{reach.state}</span>
             </div>
@@ -374,7 +390,11 @@ function Reach({ site, copy, latest }) {
                       {item.host} <span className="arrow">↗</span>
                     </a>
                   </div>
-                  {item.command && <Command className="channel-cmd">{item.command}</Command>}
+                  {item.command && (
+                    <Command className="channel-cmd" label={`Copy the ${named(item)} command`}>
+                      {pin(item.command, latest?.stable)}
+                    </Command>
+                  )}
                 </li>
               ))}
             </ol>

@@ -3,7 +3,8 @@
 // What moves on a page, besides the stage. Each part shows what the page already
 // holds: without the scripts, and for a reader who asked for less motion, the last
 // frame of everything is there from the start.
-import { Children, cloneElement, isValidElement, useEffect, useRef, useState } from 'react'
+import { Children, cloneElement, Fragment, isValidElement, useEffect, useRef, useState } from 'react'
+import { copyName, textOf } from './commands/text.mjs'
 
 export function useSeen(options = { rootMargin: '0px 0px -10% 0px', threshold: 0.15 }) {
   const ref = useRef(null)
@@ -32,7 +33,9 @@ function words(node, counter) {
   if (typeof node === 'string') {
     return node.split(/(\s+)/).map((part, at) => {
       if (!part) return null
-      if (!part.trim()) return part.includes('\n') ? <br key={at} /> : ' '
+      // a line break keeps a space before it, so the text of the heading reads
+      // "Skip to the code." and not "Skip tothe code."
+      if (!part.trim()) return part.includes('\n') ? <Fragment key={at}>{' '}<br /></Fragment> : ' '
       return (
         <span key={at} data-word="" style={{ '--w': counter.n++ }}>
           {part}
@@ -77,8 +80,9 @@ export function Reveal({ as: Tag = 'div', className = '', i = 0, now = false, ch
   )
 }
 
-// A command with a button that copies it.
-export function Command({ children, className = '', label = 'Copy the command' }) {
+// A command with a button that copies it. The button is named after what it
+// copies, so that no two buttons of a page share a name.
+export function Command({ children, className = '', label = copyName(textOf(children)) }) {
   const [done, setDone] = useState(false)
   const copy = async () => {
     try {

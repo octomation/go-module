@@ -602,6 +602,11 @@
   user-select: none;
 }
 
+/* a line that goes on from the one before it has no prompt, only its room */
+.code[data-shell] pre code > span[data-continued]::before {
+  content: '  ';
+}
+
 .code pre [data-highlighted-line] {
   margin: 0 -18px;
   padding: 0 18px;
@@ -775,6 +780,33 @@
 
 .tabs .tab > :first-child {
   margin-top: 14px;
+}
+
+/* Before the scripts run, or without them, the tabs are a list of ways: every
+   panel shows under its label. With the scripts they are tabs. */
+.tab-label {
+  display: none;
+}
+
+html:not(.js) .tabs-list {
+  display: none;
+}
+
+html:not(.js) .tabs [role='tabpanel'][hidden] {
+  display: block;
+}
+
+html:not(.js) .tabs [role='tabpanel'] + [role='tabpanel'] {
+  border-top: 1px solid var(--line);
+}
+
+html:not(.js) .tab-label {
+  display: block;
+  margin: 14px 0 0;
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 600;
 }
 
 /* cards that lead on */

@@ -5,6 +5,7 @@
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
+import { visibility } from './commands/text.mjs'
 import { family, sibling } from './family.mjs'
 import { Live } from './motion.jsx'
 import { StageProvider, useStage } from './stage.jsx'
@@ -240,7 +241,7 @@ function Palette({ site, index }) {
   const items = useMemo(() => {
     const actions = [
       { group: 'Start', title: 'Use this template', hint: 'github.com', href: site.generate, external: true },
-      { group: 'Start', title: 'Copy the create command', hint: 'gh repo create', copy: site.create },
+      { group: 'Start', title: 'Copy the create command', hint: ['gh repo create', visibility(site.create)].filter(Boolean).join(' · '), copy: site.create },
       ...index.map(page => ({ group: page.group, title: page.title, hint: page.hint, href: page.href })),
       ...family.filter(item => item.slug !== site.slug).map(item => ({ group: 'Family', title: item.name, hint: `${item.stage} · ${item.line}`, member: item })),
       { group: 'Elsewhere', title: 'Repository on GitHub', hint: site.repo, href: site.github, external: true },

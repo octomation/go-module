@@ -9,7 +9,7 @@ import { CopyIcon } from './motion.jsx'
 
 const SHELL = new Set(['sh', 'shell', 'bash', 'zsh', 'console'])
 
-export function CodeBlock({ language, filename, children }) {
+export function CodeBlock({ language, filename, name = 'Copy the code', children }) {
   const box = useRef(null)
   const [done, setDone] = useState(false)
   const copy = async () => {
@@ -23,7 +23,7 @@ export function CodeBlock({ language, filename, children }) {
     <figure className="code" data-shell={SHELL.has(language) ? '' : undefined} ref={box}>
       <figcaption>
         <span className="code-name">{filename || (SHELL.has(language) ? 'terminal' : language || 'text')}</span>
-        <button type="button" onClick={copy} data-done={done ? '' : undefined} aria-label="Copy the code">
+        <button type="button" onClick={copy} data-done={done ? '' : undefined} aria-label={name}>
           <CopyIcon done={done} />
           <span>{done ? 'copied' : 'copy'}</span>
         </button>
@@ -56,6 +56,8 @@ export function TabsBox({ items, children }) {
       </div>
       {panels.map((panel, i) => (
         <div key={i} role="tabpanel" id={`${id}-panel-${i}`} aria-labelledby={`${id}-tab-${i}`} hidden={i !== at}>
+          {/* without scripts every panel shows, under its own label */}
+          <p className="tab-label">{items[i]}</p>
           {panel}
         </div>
       ))}

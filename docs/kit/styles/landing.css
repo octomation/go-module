@@ -135,6 +135,37 @@ html[data-stage='off'] .landing > .scene:first-child::before {
   margin-left: -0.04em;
 }
 
+/* The heading of the first screen: the name of the product over the slogan. */
+.hero-title {
+  display: grid;
+  justify-items: start;
+  gap: clamp(12px, 1.8vh, 20px);
+  margin: 0;
+}
+
+/* Read, not shown: the dash between the name and the slogan of the heading. */
+.hero-title .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.hero-title .display {
+  display: block;
+}
+
+/* What the create command does, under it. */
+.hero-note {
+  max-width: 54ch;
+  margin-top: -10px;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--ink-3);
+}
+
 .pill {
   display: inline-flex;
   align-items: center;
@@ -882,6 +913,20 @@ html[data-stage='off'] .reach-place {
 .channel-cmd button {
   width: 28px;
   height: 28px;
+}
+
+/* On a narrow screen a long channel command wraps instead of hiding its end. */
+@media (max-width: 640px) {
+  .channel-cmd {
+    height: auto;
+    min-height: 36px;
+    padding-block: 6px;
+  }
+
+  .channel-cmd code {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
 }
 
 .hub-note {

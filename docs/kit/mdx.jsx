@@ -1,6 +1,9 @@
 // What Markdown turns into on the pages of the documentation and of the releases.
 import Link from 'next/link'
+import { cache } from 'react'
 import { withGitHubAlert } from 'nextra/components'
+import { Pinned, Release } from './commands/pinned.jsx'
+import { copyName, markContinued, textOf } from './commands/text.mjs'
 import { CodeBlock, TabsBox } from './mdx.client.jsx'
 
 const base = process.env.BASE_PATH || ''
@@ -83,10 +86,24 @@ export function Card({ title, href = '', children }) {
   )
 }
 
+const SHELL = new Set(['sh', 'shell', 'bash', 'zsh', 'console'])
+
+// The names of the copy buttons a page has given out, so that a block that starts
+// like another one gets a name of its own: one map for each page that renders.
+const named = cache(() => new Map())
+
+function uniqueName(text) {
+  const names = named()
+  const name = copyName(text)
+  const count = (names.get(name) || 0) + 1
+  names.set(name, count)
+  return count > 1 ? `${name}, block ${count}` : name
+}
+
 function Pre({ children, 'data-language': language, 'data-filename': filename, 'data-copy': _copy, 'data-word-wrap': _wrap, 'data-pagefind-ignore': _ignore, icon: _icon, ...props }) {
   return (
-    <CodeBlock language={language} filename={filename}>
-      <pre {...props}>{children}</pre>
+    <CodeBlock language={language} filename={filename} name={uniqueName(textOf(children))}>
+      <pre {...props}>{SHELL.has(language) ? markContinued(children) : children}</pre>
     </CodeBlock>
   )
 }
@@ -117,4 +134,6 @@ export const components = {
   Tab,
   Cards,
   Card,
+  Pinned,
+  Release,
 }
