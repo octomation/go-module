@@ -1,0 +1,483 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Page record",
+  "description": "The facts of one page of a Typical Go site for an agent: index.json next to the page, with its Markdown twin index.md beside it.",
+  "type": "object",
+  "required": [
+    "$schema",
+    "kind",
+    "title",
+    "description",
+    "url",
+    "markdown",
+    "site",
+    "latest_release",
+    "commands",
+    "neighbours"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "format": "uri",
+      "description": "The address of this schema on the site."
+    },
+    "kind": {
+      "enum": [
+        "home",
+        "doc",
+        "releases",
+        "release"
+      ],
+      "description": "What the page is: the landing page, a page of the documentation, the list of releases, or the note of one release."
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The title of the page: its <title> without the name of the site, and the first heading of its twin. A page of the documentation shows it as its H1."
+    },
+    "description": {
+      "type": "string",
+      "description": "The description of the page, the same as its meta description."
+    },
+    "url": {
+      "type": "string",
+      "format": "uri",
+      "description": "The canonical address of the HTML page."
+    },
+    "markdown": {
+      "type": "string",
+      "format": "uri",
+      "description": "The address of the Markdown twin."
+    },
+    "site": {
+      "type": "object",
+      "required": [
+        "name",
+        "url",
+        "repository",
+        "agents",
+        "llms"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "repository": {
+          "type": "string",
+          "format": "uri"
+        },
+        "agents": {
+          "type": "string",
+          "format": "uri",
+          "description": "AGENTS.md on the default branch of the repository."
+        },
+        "module": {
+          "type": "string",
+          "description": "The module path of the template."
+        },
+        "llms": {
+          "type": "string",
+          "format": "uri",
+          "description": "The index of the site, llms.txt."
+        }
+      }
+    },
+    "latest_release": {
+      "description": "The newest stable release, without a pre-release part: the version the commands of the site are pinned to.",
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "required": [
+            "version",
+            "url",
+            "markdown"
+          ],
+          "properties": {
+            "version": {
+              "type": "string",
+              "pattern": "^v\\d+\\.\\d+\\.\\d+"
+            },
+            "url": {
+              "type": "string",
+              "format": "uri"
+            },
+            "markdown": {
+              "type": "string",
+              "format": "uri"
+            }
+          }
+        }
+      ]
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^v\\d+\\.\\d+\\.\\d+",
+      "description": "The version of a release page."
+    },
+    "date": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "description": "The date of the tag of a release page, when the build knows it."
+    },
+    "latest": {
+      "type": "boolean",
+      "description": "A release page: whether it is the newest note whose tag the build has, as the page marks it."
+    },
+    "tagged": {
+      "type": "boolean",
+      "description": "A release page: whether the build has the tag of the note. A note without its tag is not a release in this repository yet."
+    },
+    "historical": {
+      "const": true,
+      "description": "A release page: the note is a record of its day, and its commands can be out of date."
+    },
+    "notice": {
+      "type": "string",
+      "minLength": 1,
+      "description": "A release page: the notice the page shows above the note, in words."
+    },
+    "current": {
+      "type": "string",
+      "format": "uri",
+      "description": "A release page: the page that tells how to start a project now."
+    },
+    "github": {
+      "type": "string",
+      "format": "uri",
+      "description": "A release page: the GitHub release, given only when the build has the tag."
+    },
+    "since": {
+      "type": "string",
+      "description": "A release page: the version before this one."
+    },
+    "compare": {
+      "type": "string",
+      "format": "uri",
+      "description": "A release page: the changes since the version before, given only when the build has both tags."
+    },
+    "group": {
+      "type": "string",
+      "description": "A page of the documentation: its group in the navigation."
+    },
+    "create": {
+      "type": "object",
+      "description": "The home page: how to create a repository from the template.",
+      "required": [
+        "template",
+        "command"
+      ],
+      "properties": {
+        "template": {
+          "type": "string",
+          "format": "uri"
+        },
+        "command": {
+          "type": "string"
+        },
+        "note": {
+          "type": "string",
+          "description": "What the command does, as the page says it next to the command."
+        }
+      }
+    },
+    "facts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "value",
+          "label"
+        ],
+        "properties": {
+          "value": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "channels": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "url"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "what": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "command": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "family": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "url"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "line": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          }
+        }
+      }
+    },
+    "docs": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/page"
+      }
+    },
+    "releases": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "version",
+          "title",
+          "url",
+          "markdown"
+        ],
+        "properties": {
+          "version": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "date": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "markdown": {
+            "type": "string",
+            "format": "uri"
+          }
+        }
+      }
+    },
+    "commands": {
+      "type": "array",
+      "description": "The shell commands the page shows, one entry per code block, as written there and in the order of the twin. On the home page: the create command, the commands of the first push and of the tag, and the commands of the channels; the scene of the template and the trace of an agent are illustrations and are left out. Each command names its section, the heading above it; a command with tab is one of the ways listed in tabs, to choose from, not a step after the others. The commands are what the page shows, not a script: when to run which, and the steps between them, are in the twin, markdown.",
+      "items": {
+        "type": "object",
+        "required": [
+          "run"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "run": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The command, as the page shows it."
+          },
+          "section": {
+            "type": "string",
+            "description": "The heading of the page above the command."
+          },
+          "tab": {
+            "type": "string",
+            "description": "The tab the command stands in."
+          },
+          "tabs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "All the tabs of that place: alternatives, run the commands of one of them."
+          }
+        }
+      }
+    },
+    "sections": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "The second-level headings of the page."
+    },
+    "stop_if": {
+      "type": "array",
+      "description": "When an agent stops and what it does instead. The page shows the same words.",
+      "items": {
+        "type": "object",
+        "required": [
+          "condition",
+          "action"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "condition": {
+            "type": "string",
+            "minLength": 1
+          },
+          "action": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "neighbours": {
+      "type": "object",
+      "description": "The pages beside this one: previous and next in the documentation, older and newer among the releases, up to the list.",
+      "additionalProperties": {
+        "oneOf": [
+          {
+            "type": "null"
+          },
+          {
+            "$ref": "#/$defs/page"
+          }
+        ]
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "home"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "required": [
+          "create",
+          "docs"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "doc"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "required": [
+          "group",
+          "sections"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "releases"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "required": [
+          "releases"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "release"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "required": [
+          "version",
+          "date",
+          "latest",
+          "tagged",
+          "historical",
+          "notice",
+          "sections"
+        ]
+      }
+    }
+  ],
+  "$defs": {
+    "page": {
+      "type": "object",
+      "required": [
+        "title",
+        "url",
+        "markdown"
+      ],
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "group": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "markdown": {
+          "type": "string",
+          "format": "uri"
+        },
+        "record": {
+          "type": "string",
+          "format": "uri"
+        }
+      }
+    }
+  }
+}
