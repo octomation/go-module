@@ -1,9 +1,22 @@
 ---
 title: For agents
 description: How a coding agent works in a repository made from the template. What AGENTS.md holds, the blocks inside it, and the order of the first steps.
+stop_if:
+  - condition: The person has not named the owner, the name and the visibility of the new repository.
+    action: Ask before you run `gh repo create`, because it creates a repository on GitHub. Do not choose `--public` for them.
+  - condition: A step needs the Pages settings of the repository, a secret, or the admission of the repository to a hub.
+    action: Stop before the step. Name it in your report, because a person does it.
+  - condition: The next step is to create or push the release tag, and the person has not asked for it.
+    action: Stop. Prepare the note and the message of the tag, run the checks, and hand them over.
+  - condition: A command would start a cleanup workflow.
+    action: Do not start it. The cleanups delete caches and workflow runs, and close issues and pull requests.
+  - condition: A command would run `make clean` or `make drop`.
+    action: Do not run it. `make clean` empties the Go module cache of the machine, and `make drop` also deletes every untracked file.
+  - condition: A change falls inside a hub block of `AGENTS.md` or a `# hub:` region of a workflow, beyond the inputs `AGENTS.md` names.
+    action: Leave the block as it is. Write your change outside it.
 ---
 
-`AGENTS.md` in the repository root is the file a coding agent reads first. It says what the repository is, how a release is made, and carries three blocks about the showcases the project publishes to.
+<RepoFile path="AGENTS.md" /> in the repository root is the file a coding agent reads first. It says what the repository is, how a release is made, and carries three blocks about the showcases the project publishes to.
 
 ## What AGENTS.md says
 
@@ -93,6 +106,12 @@ Name these in your report instead of working around them:
 - The release tag: it is signed with the key of the person.
 
 </Steps>
+
+## When to stop
+
+These rules say when an agent stops and what it does instead. The record of this page, `index.json`, carries the same rules as `stop_if`.
+
+<StopIf rules={metadata.stop_if} />
 
 ## Rules that save a session
 
