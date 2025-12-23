@@ -171,8 +171,11 @@ The project uses [SemVer](https://semver.org/) for versioning, and it is not
 Please use [Go Modules][wiki.gomod] to manage its version.
 
 ```bash
-$ go get go.octolab.org@latest
+$ go get go.octolab.org/template/module@vX.Y.Z
 ```
+
+`vX.Y.Z` is a release from [the release notes](https://go-module.octolab.org/changelog/):
+the site gives the command with the newest one.
 
 [wiki.compat]:  https://en.wikipedia.org/wiki/Backward_compatibility
 [wiki.gomod]:   https://github.com/golang/go/wiki/Modules
