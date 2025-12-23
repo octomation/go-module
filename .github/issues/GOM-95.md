@@ -16,13 +16,13 @@ assignees:
 milestone: "[[GOM-M2]]"
 parent: null
 issueFields: {}
-state: OPEN
-stateReason: null
+state: CLOSED
+stateReason: COMPLETED
 duplicateOf: null
 createdAt: 2023-10-31T16:07:10Z
-updatedAt: 2026-12-17T13:57:47Z
-lastEditedAt: 2026-12-17T13:57:15Z
-closedAt: null
+updatedAt: 2026-12-19T06:48:07Z
+lastEditedAt: 2026-12-19T06:47:52Z
+closedAt: 2026-12-19T06:48:07Z
 ---
 
 # docs: the README starts the work, the index of the site presents the project
@@ -38,10 +38,10 @@ closedAt: null
 
 ## Acceptance criteria
 
-- [ ] `README.md` is a technical start: what the project is, how to start, build, check and release it.
-- [ ] `docs/content/index.mdx` presents the project: what it gives and why to choose it.
-- [ ] The two no longer copy each other, and the name and the description stay alike.
-- [ ] octomation/go-tool and octomation/go-service follow the same split.
+- [x] `README.md` is a technical start: what the project is, how to start, build, check and release it.
+- [x] `docs/content/index.mdx` presents the project: what it gives and why to choose it.
+- [x] The two no longer copy each other, and the name and the description stay alike.
+- [x] octomation/go-tool and octomation/go-service follow the same split.
 
 ## Out of scope
 

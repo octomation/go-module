@@ -6,11 +6,11 @@ number: 2
 url: https://github.com/octomation/go-module/milestone/2
 title: "Ready to scale, v1.1"
 state: OPEN
-openIssueCount: 5
-closedIssueCount: 19
+openIssueCount: 4
+closedIssueCount: 20
 dueOn: null
 createdAt: 2023-03-19T07:19:09Z
-updatedAt: 2026-12-18T10:09:01Z
+updatedAt: 2026-12-19T06:48:07Z
 closedAt: null
 ---
 
@@ -34,7 +34,7 @@ Code scanner integrations and automated quality controls.
 - [x] [[GOM-92]] — ci/cd: notification failed
 - [x] [[GOM-93]] — ci/cd: support Cloudflare pages
 - [x] [[GOM-94]] — ci/cd: docs workflow doesn't work properly for non-custom github pages domain
-- [ ] [[GOM-95]] — docs: the README starts the work, the index of the site presents the project
+- [x] [[GOM-95]] — docs: the README starts the work, the index of the site presents the project
 - [x] [[GOM-96]] — ci/cd: there is no workflow triggering for dependabot update
 - [x] [[GOM-97]] — dev: drop unsupported go versions
 - [x] [[GOM-98]] — ci/cd: add renovate as alternative to dependabot

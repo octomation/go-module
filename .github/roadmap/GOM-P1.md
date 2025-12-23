@@ -13,7 +13,7 @@ shortDescription: "OctoLab Platform development."
 public: true
 closed: false
 createdAt: 2022-05-07T06:25:58Z
-updatedAt: 2026-12-18T10:09:02Z
+updatedAt: 2026-12-19T06:48:08Z
 closedAt: null
 ---
 
@@ -33,7 +33,7 @@ closedAt: null
 - [ ] [[GOM-90]] — docs: start a project from the command line with gonew or egg new
 - [x] [[GOM-92]] — ci/cd: notification failed
 - [x] [[GOM-94]] — ci/cd: docs workflow doesn't work properly for non-custom github pages domain
-- [ ] [[GOM-95]] — docs: the README starts the work, the index of the site presents the project
+- [x] [[GOM-95]] — docs: the README starts the work, the index of the site presents the project
 - [x] [[GOM-96]] — ci/cd: there is no workflow triggering for dependabot update
 - [x] [[GOM-97]] — dev: drop unsupported go versions
 - [x] [[GOM-98]] — ci/cd: add renovate as alternative to dependabot
