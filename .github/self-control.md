@@ -6,6 +6,18 @@ what to do if it fails. An item is removed once it is proven.
 
 ## Watch
 
+- [ ] **On the next release, or a run of the workflow Hubs by hand**: the
+  cards of this project in the hubs show the mark and the social card of
+  the new site. The site replaced `docs/public/thumb.png` and
+  `docs/public/icon.svg`, and the hubs read them only when the project
+  publishes again; an announcement already written in a changelog keeps
+  its picture. Proven when the card in every hub this repository publishes
+  to shows the new picture and mark.
+- [ ] **Open the site in Safari and Firefox**: the new site was checked in
+  headless Chromium and in the WebKit of Playwright only. Proven when the
+  landing page with its object of blocks, the command palette, the
+  documentation and the layout of a phone work in Safari on macOS and iOS
+  and in Firefox.
 - [ ] **When the skills of octomation/go-module#575 are written**: they
   prepare a repository made from the template, not only start it: its own
   domain in `.github/settings.json` and GitHub Pages for the doctor and the
