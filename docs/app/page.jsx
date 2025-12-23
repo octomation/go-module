@@ -1,5 +1,6 @@
 import { Landing } from '../kit/landing.jsx'
-import { latest } from '../kit/releases.mjs'
+import { HomeLd } from '../kit/ld/index.jsx'
+import { latest, latestStable } from '../kit/releases.mjs'
 import { social } from '../kit/content.mjs'
 import { copy } from '../landing/copy.mjs'
 import { Demo } from '../landing/demo.jsx'
@@ -15,8 +16,11 @@ export const metadata = {
 export default function Page() {
   const release = latest()
   return (
-    <Landing site={site} copy={copy} latest={release && { version: release.version, slogan: release.slogan }}>
-      <Demo />
-    </Landing>
+    <>
+      <Landing site={site} copy={copy} latest={release && { version: release.version, slogan: release.slogan, stable: latestStable()?.version }}>
+        <Demo />
+      </Landing>
+      <HomeLd />
+    </>
   )
 }

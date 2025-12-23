@@ -1,13 +1,14 @@
 import { notFound } from 'next/navigation'
 import { importPage } from 'nextra/pages'
-import { social } from '../../../kit/content.mjs'
+import { docsNav, social } from '../../../kit/content.mjs'
 import { Note, releaseNav, Shell } from '../../../kit/docs.jsx'
-import { releases } from '../../../kit/releases.mjs'
+import { ReleaseLd } from '../../../kit/ld/index.jsx'
+import { releases, versionParams } from '../../../kit/releases.mjs'
 import { site } from '../../../site.config.mjs'
 
 export const dynamicParams = false
 
-export const generateStaticParams = () => releases().map(release => ({ version: release.version }))
+export const generateStaticParams = versionParams
 
 const find = version => releases().find(release => release.version === version)
 
@@ -32,9 +33,10 @@ export default async function Page({ params }) {
   const { default: Content, toc } = await importPage(['changelog', version])
   return (
     <Shell groups={releaseNav(releases())} label="Releases">
-      <Note site={site} release={release} releases={releases()} toc={toc.filter(item => item.depth > 1)}>
+      <Note site={site} release={release} releases={releases()} start={(await docsNav())[0]?.items[0]} toc={toc.filter(item => item.depth > 1)}>
         <Content components={{ h1: Hidden }} />
       </Note>
+      <ReleaseLd release={release} />
     </Shell>
   )
 }

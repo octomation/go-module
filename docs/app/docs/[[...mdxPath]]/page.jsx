@@ -1,6 +1,7 @@
 import { importPage } from 'nextra/pages'
 import { docsNav, social } from '../../../kit/content.mjs'
 import { Doc } from '../../../kit/docs.jsx'
+import { DocLd } from '../../../kit/ld/index.jsx'
 import { site } from '../../../site.config.mjs'
 
 export const dynamicParams = false
@@ -24,8 +25,11 @@ export default async function Page({ params }) {
   const { mdxPath } = await params
   const { default: Content, toc, metadata } = await importPage(route(mdxPath))
   return (
-    <Doc site={site} groups={await docsNav()} here={`/${address(mdxPath)}`} metadata={metadata} toc={toc}>
-      <Content />
-    </Doc>
+    <>
+      <Doc site={site} groups={await docsNav()} here={`/${address(mdxPath)}`} metadata={metadata} toc={toc}>
+        <Content />
+      </Doc>
+      <DocLd path={address(mdxPath)} title={metadata.title} description={metadata.description} />
+    </>
   )
 }
