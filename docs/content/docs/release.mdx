@@ -29,7 +29,7 @@ What changed, written for the user of the module.
 - The front matter is optional: a `title` equal to the heading, and a one-line `description` of at most 400 characters.
 - The picture of the project, `docs/public/thumb.png`, is checked together with the note: a PNG of 2400×1260 or 1200×630, at most 2 MiB.
 
-The folder comes with the notes of the template itself: `v1.0.0.md`, `v1.0.1.md` and `v1.1.0.md`. Delete them in the same commit: they describe the template, and the job `Hubs` of CI checks the newest note of the folder.
+The folder comes with the notes of the template itself: `v1.0.0.md`, `v1.0.1.md`, `v1.1.0.md` and `v1.2.0.md`. Delete them in the same commit: they describe the template, and the job `Hubs` of CI checks the newest note of the folder.
 
 ### Check it
 
@@ -84,7 +84,7 @@ The jobs of `cd.hub.yml` are the workflow `Hubs`. The job `hub` of `cd.yml` call
 
 Two more things follow from the tag without any workflow:
 
-- The tag is the version of the Go module. Users fetch it with `go get` and the module path, as in `go get go.octolab.org/template/module@v1.1.0`. From v2 on, the module path ends in `/vN`.
+- The tag is the version of the Go module. Users fetch it with `go get` and the module path, as in `go get go.octolab.org/template/module@v1.2.0`. From v2 on, the module path ends in `/vN`.
 - The note is a page of the site as soon as `Documentation delivery` has deployed the commit that holds it.
 
 ## In a repository made from the template
