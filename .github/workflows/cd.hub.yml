@@ -48,7 +48,7 @@ jobs:
       # hub:link:changelog v1
       - name: Link changelog
         continue-on-error: true
-        uses: octomation/changelog-action@b8f84e5eb6426046b8c981df3b0ed41fc1a4f7e2 # v0.4.1
+        uses: octomation/changelog-action@65ba13f8785f2f96a536a7576e2d7c816a48ba2b # v0.4.2
         with:
           command: link
           tag: ${{ needs.tag.outputs.tag }}
@@ -67,7 +67,7 @@ jobs:
           cache: false
       - name: Link vanity
         continue-on-error: true
-        uses: octomation/vanity-action@45cf5bd1e76b59b7d067b9b1f4ff9b735d84bb0d # v0.3.0
+        uses: octomation/vanity-action@0c216a314e331f86fd5a0ccc021587b80c1cfc83 # v0.3.1
         with:
           command: link
           tag: ${{ needs.tag.outputs.tag }}
@@ -115,7 +115,7 @@ jobs:
           private-key: ${{ secrets.OCTOLAB_RELEASER_KEY }}
           owner: ${{ matrix.owner }}
           repositories: ${{ matrix.repo }}
-      - uses: octomation/changelog-action@b8f84e5eb6426046b8c981df3b0ed41fc1a4f7e2 # v0.4.1
+      - uses: octomation/changelog-action@65ba13f8785f2f96a536a7576e2d7c816a48ba2b # v0.4.2
         with:
           tag: ${{ needs.tag.outputs.tag }}
           links: ${{ needs.links.outputs.links }}
@@ -151,7 +151,7 @@ jobs:
       # this showcase itself is dropped. A problem of the card's texts is a
       # warning and never stops the release; the showcase, identity,
       # admission, signature and the artifact do; a prerelease tag is skipped
-      - uses: octomation/vanity-action@45cf5bd1e76b59b7d067b9b1f4ff9b735d84bb0d # v0.3.0
+      - uses: octomation/vanity-action@0c216a314e331f86fd5a0ccc021587b80c1cfc83 # v0.3.1
         with:
           command: publish
           tag: ${{ needs.tag.outputs.tag }}
