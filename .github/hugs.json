@@ -1,0 +1,6 @@
+{
+  "guides": {
+    "human": "docs/",
+    "agent": "docs/agents/"
+  }
+}

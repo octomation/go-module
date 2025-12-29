@@ -18,6 +18,8 @@ stop_if:
 
 <RepoFile path="AGENTS.md" /> in the repository root is the file a coding agent reads first. It says what the repository is, how a release is made, and carries three blocks about the showcases the project publishes to.
 
+The template declares its guides in `.github/hugs.json`. Initializing a new module with `./Taskfile init` removes that file. If you rename the module manually, remove it yourself. Leave `series--typical-go` on the template alone.
+
 ## What AGENTS.md says
 
 - The repository is a template of a Go module. A project is created from it on GitHub and is then filled with its own code and integrations.

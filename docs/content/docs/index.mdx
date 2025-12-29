@@ -5,6 +5,8 @@ description: From "Use this template" to your own Go module with a green CI run 
 
 You need Git, Make, bash 4 or newer and Go 1.26 or newer. Three more tools are optional: the GitHub CLI `gh` for the commands that talk to GitHub, Docker to run the tests on another Go version, and Node.js 24 to build the documentation site.
 
+The template declares its guides in `.github/hugs.json`. Initializing a new module with `./Taskfile init` removes that file. If you rename the module manually, remove it yourself. Leave `series--typical-go` on the template alone.
+
 <Steps>
 
 ### Create the repository
