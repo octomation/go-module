@@ -37,7 +37,7 @@ Code scanner integrations and automated quality controls.
 - [x] [[GOM-95]] — docs: the README starts the work, the index of the site presents the project
 - [x] [[GOM-96]] — ci/cd: there is no workflow triggering for dependabot update
 - [x] [[GOM-97]] — dev: drop unsupported go versions
-- [x] [[GOM-98]] — ci/cd: add renovate as alternative to dependabot
+- [ ] [[GOM-98]] — ci/cd: add renovate as alternative to dependabot
 - [ ] [[GOM-99]] — tools: try golangci-lint fmt in place of goimports
 - [x] [[GOM-100]] — docs: migrate to nextra 4
 - [x] [[GOM-101]] — tools: support go tool command
