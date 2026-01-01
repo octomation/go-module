@@ -338,3 +338,99 @@ test('a go.mod without a go line cannot be checked', () => fixture({ 'go.mod': '
   assert.equal(result.status, 1)
   assert.equal(result.stderr, 'tool-pins: go.mod: no go line to check the Go versions against\n')
 }))
+
+test('go-version stable passes only inside closed vanity hub regions', () => fixture({
+  '.github/workflows/ci.yml': `${agreed['.github/workflows/ci.yml']}
+  hub-check:
+    steps:
+      # hub:check:vanity v1
+      - name: Set up Go for vanity
+        uses: actions/setup-go@v7.1.0
+        with:
+          go-version: stable
+          cache: false
+      - name: Check vanity
+        uses: octomation/vanity-action@v0.4.1
+      # /hub:check:vanity
+`,
+  '.github/workflows/cd.hub.yml': `jobs:
+  links:
+    steps:
+      # hub:link:vanity v1
+      - name: Set up Go for vanity
+        uses: actions/setup-go@v7.1.0
+        with:
+          go-version: stable
+          cache: false
+      - name: Link vanity
+        uses: octomation/vanity-action@v0.4.1
+      # /hub:link:vanity
+  # hub:publish:vanity v1
+  vanity:
+    steps:
+      - uses: actions/setup-go@v7.1.0
+        with:
+          go-version: stable
+          cache: false
+      - uses: octomation/vanity-action@v0.4.1
+  # /hub:publish:vanity
+`,
+}, ({ cwd }) => {
+  assert.deepEqual(toolPins(cwd), {
+    errors: [],
+    summary: 'Go 1.26 (5), goreleaser v2.18.2 (1), Go 1.27 (3), golangci-lint v2.14.0 (1), Node.js 24 (2)',
+  })
+}))
+
+test('go-version stable still fails in normal jobs, other hub regions, or malformed vanity regions', () => fixture({
+  '.github/workflows/ci.yml': `${agreed['.github/workflows/ci.yml']}
+  hub-check:
+    steps:
+      # hub:check:changelog v1
+      - uses: actions/setup-go@v7.1.0
+        with:
+          go-version: stable
+      # /hub:check:changelog
+      # hub:check:vanity v1
+      - uses: actions/setup-go@v7.1.0
+        with:
+          go-version: stable
+      - uses: actions/setup-go@v7.1.0
+        with:
+          go-version: 1.x
+      - uses: actions/setup-go@v7.1.0
+        with:
+          go-version: oldstable
+      # /hub:check:vanity
+  build:
+    steps:
+      - name: Set up Go
+        uses: actions/setup-go@v7.1.0
+        with:
+          go-version: stable
+`,
+  '.github/workflows/cd.hub.yml': `jobs:
+  unclosed:
+    steps:
+      # hub:link:vanity v1
+      - uses: actions/setup-go@v7.1.0
+        with:
+          go-version: stable
+  mismatched:
+    steps:
+      # hub:publish:vanity v1
+      - uses: actions/setup-go@v7.1.0
+        with:
+          go-version: stable
+      # /hub:check:vanity
+`,
+}, ({ cwd }) => {
+  assert.deepEqual(toolPins(cwd).errors, [
+    '.github/workflows/cd.hub.yml:7: go-version stable, the supported Go lines are 1.26, 1.27; pin 1.27.x',
+    '.github/workflows/cd.hub.yml:13: go-version stable, the supported Go lines are 1.26, 1.27; pin 1.27.x',
+    '.github/workflows/ci.yml:37: go-version stable, the supported Go lines are 1.26, 1.27; pin 1.27.x',
+    '.github/workflows/ci.yml:45: go-version 1.x, the supported Go lines are 1.26, 1.27; pin 1.27.x',
+    '.github/workflows/ci.yml:48: go-version oldstable, the supported Go lines are 1.26, 1.27; pin 1.27.x',
+    '.github/workflows/ci.yml:55: go-version stable, the supported Go lines are 1.26, 1.27; pin 1.27.x',
+  ])
+}))
