@@ -20,9 +20,10 @@ jobs:
       # release exists; the note gives the title and the body of the release
       - name: Check the release note
         id: note
-        uses: octomation/changelog-action@65ba13f8785f2f96a536a7576e2d7c816a48ba2b # v0.4.2
+        uses: octomation/changelog-action@76d4071177d0a99efe8cc3e584a1cac0d59d0aa5 # v0.6.0
         with:
           command: check
+          event-file: ${{ github.event_path }}
           source-tag: ${{ github.ref_name }}
           notes-url: https://go-module.octolab.org/changelog/{tag}/
       # /hub:release:changelog

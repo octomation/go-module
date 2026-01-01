@@ -48,7 +48,7 @@ jobs:
       # hub:link:changelog v1
       - name: Link changelog
         continue-on-error: true
-        uses: octomation/changelog-action@65ba13f8785f2f96a536a7576e2d7c816a48ba2b # v0.4.2
+        uses: octomation/changelog-action@76d4071177d0a99efe8cc3e584a1cac0d59d0aa5 # v0.6.0
         with:
           command: link
           tag: ${{ needs.tag.outputs.tag }}
@@ -58,16 +58,17 @@ jobs:
       # /hub:link:changelog
       # hub:link:vanity v1
       # link gives the facts of the module for the vanity showcase it names;
-      # it lists the module's packages with the go of the runner
+      # it lists the module's packages with the go of the runner, the latest
+      # stable Go: the go directive of the module decides nothing
       - name: Set up Go for vanity
         continue-on-error: true
         uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          go-version-file: go.mod
+          go-version: stable
           cache: false
       - name: Link vanity
         continue-on-error: true
-        uses: octomation/vanity-action@0c216a314e331f86fd5a0ccc021587b80c1cfc83 # v0.3.1
+        uses: octomation/vanity-action@d4f69ef39b6f3463c762a035594d705ad144cdd1 # v0.5.0
         with:
           command: link
           tag: ${{ needs.tag.outputs.tag }}
@@ -115,7 +116,7 @@ jobs:
           private-key: ${{ secrets.OCTOLAB_RELEASER_KEY }}
           owner: ${{ matrix.owner }}
           repositories: ${{ matrix.repo }}
-      - uses: octomation/changelog-action@65ba13f8785f2f96a536a7576e2d7c816a48ba2b # v0.4.2
+      - uses: octomation/changelog-action@76d4071177d0a99efe8cc3e584a1cac0d59d0aa5 # v0.6.0
         with:
           tag: ${{ needs.tag.outputs.tag }}
           links: ${{ needs.links.outputs.links }}
@@ -136,7 +137,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          go-version-file: go.mod
+          go-version: stable
           cache: false
       # no permission-* inputs: the token gets every permission of the App's
       # installation, Variables: read among them, which PUB_VANITY needs
@@ -151,7 +152,7 @@ jobs:
       # this showcase itself is dropped. A problem of the card's texts is a
       # warning and never stops the release; the showcase, identity,
       # admission, signature and the artifact do; a prerelease tag is skipped
-      - uses: octomation/vanity-action@0c216a314e331f86fd5a0ccc021587b80c1cfc83 # v0.3.1
+      - uses: octomation/vanity-action@d4f69ef39b6f3463c762a035594d705ad144cdd1 # v0.5.0
         with:
           command: publish
           tag: ${{ needs.tag.outputs.tag }}

@@ -33,9 +33,6 @@ on:
       - 'Makefile'
       - 'Taskfile'
 
-  schedule:
-    - cron: 0 7 1 * * # at 07:00 on day-of-month 1, UTC
-
   workflow_dispatch:
     inputs:
       reason:
@@ -129,11 +126,8 @@ jobs:
           channel: ${{ secrets.SLACK_WEBHOOK }}
           success: ${{ ! contains(needs.*.result, 'failure') }}
 
-  # the names in the hubs belong to this repository: a repository made from
-  # the template connects its own with the hub skills and drops this condition
   hub-check:
     name: Hubs
-    if: github.repository == 'octomation/go-module'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -142,9 +136,8 @@ jobs:
       # hub:check begin
       # hub:check:changelog v1
       # the newest release note and the picture make the announcement its
-      # release would get; check builds it and refuses what publish would,
-      # and says whether ownership.yml of the changelog holds the name for
-      # this repository, leaves it free, or holds it for another, a refusal
+      # release would get; check runs offline from the event payload and
+      # refuses what publish would
       - name: Find the newest release note
         id: changelog-note
         if: ${{ !cancelled() }}
@@ -161,28 +154,29 @@ jobs:
           echo "tag=${tag}" >> "${GITHUB_OUTPUT}"
       - name: Check changelog
         if: ${{ !cancelled() && steps.changelog-note.outputs.tag != '' }}
-        uses: octomation/changelog-action@65ba13f8785f2f96a536a7576e2d7c816a48ba2b # v0.4.2
+        uses: octomation/changelog-action@76d4071177d0a99efe8cc3e584a1cac0d59d0aa5 # v0.6.0
         with:
           command: check
+          event-file: ${{ github.event_path }}
           tag: ${{ steps.changelog-note.outputs.tag }}
-          catalog-repository: octolab/changelog
           notes-url: https://go-module.octolab.org/changelog/{tag}/
       # /hub:check:changelog
       # hub:check:vanity v1
-      # without a tag, check takes the patch after the latest stable tag;
-      # without the catalog token the admission is not checked, and said so
+      # check makes zero network calls: repository metadata comes from
+      # event-file, and without a tag it takes the patch after the latest
+      # local stable tag (or v0.1.0 / vN.0.0)
       - name: Set up Go for vanity
         if: ${{ !cancelled() }}
         uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          go-version-file: go.mod
+          go-version: stable
           cache: false
       - name: Check vanity
         if: ${{ !cancelled() }}
-        uses: octomation/vanity-action@0c216a314e331f86fd5a0ccc021587b80c1cfc83 # v0.3.1
+        uses: octomation/vanity-action@d4f69ef39b6f3463c762a035594d705ad144cdd1 # v0.5.0
         with:
           command: check
-          catalog-repository: octolab/vanity
+          event-file: ${{ github.event_path }}
           packages: all
           # name: ecosystem/tablo # when the repository name is taken or doesn't fit
       # /hub:check:vanity
