@@ -55,7 +55,7 @@ jobs:
           persist-credentials: false
       - name: Set up Go environment
         if: steps.preflight.outputs.ready == 'true'
-        uses: actions/setup-go@v7.0.0
+        uses: actions/setup-go@v7.1.0
         with: { go-version: 1.27.4, cache: false }
       - name: Mint the catalog token
         if: steps.preflight.outputs.ready == 'true'
