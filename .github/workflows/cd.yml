@@ -69,7 +69,7 @@ jobs:
           permission-contents: write
       - name: Publish the module to go.octolab.org
         if: steps.preflight.outputs.ready == 'true'
-        uses: octomation/vanity-action@v0.1.0
+        uses: octomation/vanity-action@v0.2.2
         with:
           token: ${{ steps.catalog.outputs.token }}
           packages: all
