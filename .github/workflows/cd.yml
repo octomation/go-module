@@ -60,7 +60,7 @@ jobs:
       - name: Mint the catalog token
         if: steps.preflight.outputs.ready == 'true'
         id: catalog
-        uses: actions/create-github-app-token@v3.3.0
+        uses: actions/create-github-app-token@v3.4.0
         with:
           client-id: ${{ secrets.OCTOLAB_RELEASER_CLIENT_ID }}
           private-key: ${{ secrets.OCTOLAB_RELEASER_KEY }}
@@ -69,7 +69,7 @@ jobs:
           permission-contents: write
       - name: Publish the module to go.octolab.org
         if: steps.preflight.outputs.ready == 'true'
-        uses: octomation/vanity-action@v0.1.0
+        uses: octomation/vanity-action@v0.2.2
         with:
           token: ${{ steps.catalog.outputs.token }}
           packages: all
